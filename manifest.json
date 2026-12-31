@@ -1,7 +1,12 @@
 {
-  "version": "2026.12.31.1435",
+  "version": "2026.12.31.1444",
   "base": "Gamedata",
   "files": [
+    {
+      "path": "ui/as2/709.tga",
+      "md5": "901bbce2680be87c2e3fc891a9397b23",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/ui/as2/709.tga"
+    },
     {
       "path": "db/ObjectsExtended.db",
       "md5": "b25c0eee7949edfb7efbbace1e75fa9e",
@@ -9,28 +14,8 @@
     },
     {
       "path": "db/weapon.db",
-      "md5": "c587fb8f51288442a636afab1267b27e",
+      "md5": "8df8fe854285f7b9102a482002dc73a6",
       "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/db/weapon.db"
-    },
-    {
-      "path": "text/Skils.txt",
-      "md5": "fc39b03ddf4e97e8a3821c1a2b588bb7",
-      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/text/Skils.txt"
-    },
-    {
-      "path": "text/Weapon.txt",
-      "md5": "2344b5a216bde598afa477ceaba5e95d",
-      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/text/Weapon.txt"
-    },
-    {
-      "path": "men/perk.men",
-      "md5": "35fdfa0b293594a1170d4784d021af5b",
-      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/men/perk.men"
-    },
-    {
-      "path": "scripts/hero.lgc",
-      "md5": "5edab95ab37a0e81fa05998822981688",
-      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/scripts/hero.lgc"
     },
     {
       "path": "scripts/monsters.lgc",
@@ -38,9 +23,29 @@
       "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/scripts/monsters.lgc"
     },
     {
+      "path": "scripts/hero.lgc",
+      "md5": "5edab95ab37a0e81fa05998822981688",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/scripts/hero.lgc"
+    },
+    {
+      "path": "scripts/const/const_perks.lgc",
+      "md5": "355b8c839965666c3f3522fd41a62097",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/scripts/const/const_perks.lgc"
+    },
+    {
+      "path": "scripts/const/const.lgc",
+      "md5": "b93b2e403ef80c823b5dfdedea94ded9",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/scripts/const/const.lgc"
+    },
+    {
       "path": "scripts/common/common_statebar.lgc",
       "md5": "8ddf8d9ea2598e148e9f9160c23a3f71",
       "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/scripts/common/common_statebar.lgc"
+    },
+    {
+      "path": "scripts/common/common_perks.lgc",
+      "md5": "89a1c2c0bd14b5d992de287598ac3f03",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/scripts/common/common_perks.lgc"
     },
     {
       "path": "scripts/common/common_charscreen.lgc",
@@ -58,54 +63,14 @@
       "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/scripts/common/common.lgc"
     },
     {
-      "path": "scripts/common/common_perks.lgc",
-      "md5": "89a1c2c0bd14b5d992de287598ac3f03",
-      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/scripts/common/common_perks.lgc"
-    },
-    {
-      "path": "scripts/const/const_perks.lgc",
-      "md5": "355b8c839965666c3f3522fd41a62097",
-      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/scripts/const/const_perks.lgc"
-    },
-    {
-      "path": "scripts/const/const.lgc",
-      "md5": "b93b2e403ef80c823b5dfdedea94ded9",
-      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/scripts/const/const.lgc"
-    },
-    {
       "path": "scripts/util/util_shop.lgc",
       "md5": "95507f4cff6f346940eebaf5fe7f651a",
       "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/scripts/util/util_shop.lgc"
     },
     {
-      "path": "models/as2/qxzj.vid",
-      "md5": "2fd952017c93eb0d927a358a620a83a6",
-      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/models/as2/qxzj.vid"
-    },
-    {
-      "path": "models/as2/jhsr.vid",
-      "md5": "c4553154d159d7d68fd3b4c14aa51c3b",
-      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/models/as2/jhsr.vid"
-    },
-    {
-      "path": "models/as2/jybl.vid",
-      "md5": "8f2c7252ef106fd5cddd726c0f3979f7",
-      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/models/as2/jybl.vid"
-    },
-    {
-      "path": "models/as2/sxtf.vid",
-      "md5": "e3998b20d78bd2dffa0acc81bb598b54",
-      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/models/as2/sxtf.vid"
-    },
-    {
-      "path": "maps/compaign/Level_07.map",
-      "md5": "ebdafaa3b596e4009f93f53b5e6c50b6",
-      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/maps/compaign/Level_07.map"
-    },
-    {
-      "path": "maps/compaign/Level_13.map",
-      "md5": "360d93ffe1125c70ec57ecbaf06fc8c2",
-      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/maps/compaign/Level_13.map"
+      "path": "men/perk.men",
+      "md5": "35fdfa0b293594a1170d4784d021af5b",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/men/perk.men"
     },
     {
       "path": "maps/compaign/Level_13.lgd",
@@ -118,9 +83,44 @@
       "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/maps/compaign/Level_08.map"
     },
     {
-      "path": "ui/as2/709.tga",
-      "md5": "901bbce2680be87c2e3fc891a9397b23",
-      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/ui/as2/709.tga"
+      "path": "maps/compaign/Level_07.map",
+      "md5": "ebdafaa3b596e4009f93f53b5e6c50b6",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/maps/compaign/Level_07.map"
+    },
+    {
+      "path": "maps/compaign/Level_13.map",
+      "md5": "360d93ffe1125c70ec57ecbaf06fc8c2",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/maps/compaign/Level_13.map"
+    },
+    {
+      "path": "models/as2/jhsr.vid",
+      "md5": "c4553154d159d7d68fd3b4c14aa51c3b",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/models/as2/jhsr.vid"
+    },
+    {
+      "path": "models/as2/qxzj.vid",
+      "md5": "2fd952017c93eb0d927a358a620a83a6",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/models/as2/qxzj.vid"
+    },
+    {
+      "path": "models/as2/sxtf.vid",
+      "md5": "e3998b20d78bd2dffa0acc81bb598b54",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/models/as2/sxtf.vid"
+    },
+    {
+      "path": "models/as2/jybl.vid",
+      "md5": "8f2c7252ef106fd5cddd726c0f3979f7",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/models/as2/jybl.vid"
+    },
+    {
+      "path": "text/Weapon.txt",
+      "md5": "2344b5a216bde598afa477ceaba5e95d",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/text/Weapon.txt"
+    },
+    {
+      "path": "text/Skils.txt",
+      "md5": "fc39b03ddf4e97e8a3821c1a2b588bb7",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/text/Skils.txt"
     }
   ]
 }
