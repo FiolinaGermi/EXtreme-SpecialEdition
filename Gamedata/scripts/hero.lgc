@@ -1,0 +1,357 @@
+#define HERO_H aaa
+
+//---------------------------------------------------------------------------------------
+#ifndef I_RPGBASEOBJECTCONST_H
+	#include "gamedata/scripts/const/iRPGBaseObjectConst.h"
+#endif
+
+#ifndef UTIL_HEROSPRITE_H
+	#include "gamedata\scripts\util\util_herosprite.lgc"
+#endif
+
+//---------------------------------------------------------------------------------------
+//опыт для достижен? первог?уров?
+#define FIRST_LEVEL_EXP                                          2000
+
+//опыт, посл?которого значение опыт?следующего уров? не удваивается,
+//?увеличивается на DELTA_LEVEL_EXP
+#define EXTREMUM_LEVEL_EXP                                       13107200
+
+//значение, на которо?увеличивается опыт следующего уров? посл?EXTREMUM_LEVEL_EXP
+#define DELTA_LEVEL_EXP                                          15000000
+
+//минимально?значение разброса для оруж?
+#define AIM_RANGE_MIN_VAL                                        5
+
+//минимально?значение разброса для ShortGun'ов
+//если слишко?большо? то аккуратность просто не вл?ет на ружья
+#define AIM_RANGE_SHORTGUN_MIN_VAL                               99999
+
+//коэффициен? на ко? умножает? DamageMin ?DamageMax пр?максимальной точности
+#define DAMAGE_MULT_KOEFF										 3
+//аналогично для "hand" weapon
+//#define DAMAGE_MULT_KOEFF_HAND									 5
+
+//на скольк?отличает? ?меньшу?сторон?DamageMin от DamageMax пр?максимальной точности
+#define DAMAGE_MIN_DELTA_FROM_DAMAGE_MAX                         1
+
+//минимальная защита брон? выстав?ем? ?weapon.cfg
+//#define MIN_REAL_DEFENCE		10
+//максимальн? защита брон? выстав?ем? ?weapon.cfg
+//#define MAX_REAL_DEFENCE		90
+//защита брон?пр?скилле героя Armor=200 для MIN_REAL_DEFENCE
+//#define MIN_ABS_DEFENCE			50
+//защита брон?пр?скилле героя Armor=200 для MAX_REAL_DEFENCE
+//#define MAX_ABS_DEFENCE			99
+
+
+//---------------------------------------------------------------------------------------
+//message, that new skill points available
+//static int giNewSkillsMess = 0;
+
+//---------------------------------------------------------------------------------------
+GetSkillValue( int iId, int iParam )
+{
+	return SendCommand( EXT_GETSKILL, iId, iParam );
+}
+
+
+//---------------------------------------------------------------------------------------
+//枪械专家：生命/力量按 175/200 折算（面板可点到 200，实际效果 = 175）
+//面板可以点到 200，但 200 点的实际效果 = 普通角色 175 点
+GetGunExpertSkillValue( int iId, int iParam )
+{
+	int v = SendCommand( EXT_GETSKILL, iId, iParam );
+	if( SendCommand( EXT_GETSKILL, iId, RPGHERO_PERK_HYPNOSIS ) > 0 )
+		v = v * 175 / 200;
+	return v;
+}
+
+//---------------------------------------------------------------------------------------
+//枪械专家被动加成换算：点数 → 百分比
+//0-49 点线性（0→10），50 点起每 10 点 +1%
+//50→10%, 100→15%, 150→20%, 200→25%
+GunPerkToPercent( int perk )
+{
+	if( perk <= 0 )
+		return 0;
+	if( perk < 50 )
+		return perk / 5;
+	return 10 + ( perk - 50 ) / 10;
+}
+
+
+//---------------------------------------------------------------------------------------
+GetIncSkillPoints( int skill_num )
+{
+    int ret = 2;
+
+    if( giMapType == MAP_TYPE_PLAYERMENU || giMapType == MAP_TYPE_SHOP )
+    {
+	    ret = 5;
+    	if( skill_num == RPGHERO_MONEY )
+        	ret = 1000;
+	}
+	//
+	if( SendCommand( EXT_GETSURVIVEMODE ) )
+		ret = 5;
+
+    return ret;
+}
+
+
+//---------------------------------------------------------------------------------------
+//уровни начинают? ?1
+GetExpToGetLevel( int level )
+{
+    if( level <= 1 )
+        return 0;
+
+    int ret = FIRST_LEVEL_EXP;
+    int CurLevel = 2;
+
+    while( CurLevel < level )
+    {
+        if( ret < EXTREMUM_LEVEL_EXP )
+            ret = ret * 8 / 5;
+        else
+            ret = ret + DELTA_LEVEL_EXP;
+        CurLevel++;
+    }
+
+    return ret;
+}
+
+
+//---------------------------------------------------------------------------------------
+GetAddonSkillFormulaForHero( int id, int skill_num )
+{
+    int ret;
+    ret = 0;
+
+    if( skill_num == RPGHERO_MAXHP )			//copy-pasted to common_charscreen.lgc
+    {
+        //枪械专家：生命/力量整体按 175/200 折算（200点 = 普通角色175点）
+        int effH = GetGunExpertSkillValue( id, RPGHERO_HEALTH );
+        int effS = GetGunExpertSkillValue( id, RPGHERO_STRENGTH );
+        ret =   2 * effH
+            + 1 * effS / 2;
+        // Бонус вампиризма НЕ добавляем здесь: он хранится прямо в скилле MAXHP
+        // (см. common_perks.lgc), иначе движок не даёт лечиться до нового максимума
+	}
+    else
+    if( skill_num == RPGHERO_ACTIVECELLS )
+    {
+        //ret = GetSkillValue( id, RPGHERO_STRENGTH );
+        //if( ret > 100 || SendCommand( EXT_GETSURVIVEMODE ) )
+        //    ret = 100;
+
+        //as2o-newver
+        ret = 100;
+    }
+    else
+    if( skill_num == RPGHERO_RESISTANCE )
+    {
+        int val = GetSkillValue( id, RPGHERO_PERK_RESISTANCE );
+        //пр?нуле - 0%, пр?200 - 50%
+		ret = 50 * val / MAXIMUM_PERK_VALUE;
+    }
+    else
+    if( skill_num >= RPGHERO_MAXAMMO_1 && skill_num <= RPGHERO_MAXAMMO_7 )
+    {
+    	//?процента?от дефолтовог?значен?
+    	//пр?нуле - 100%, пр?200 - 100+MAXAMMO_INC_PERCENT
+    	//枪械专家：力量整体按 175/200 折算
+    	int val = GetGunExpertSkillValue( id, RPGHERO_STRENGTH );
+    	ret = 100 + MAXAMMO_INC_PERCENT * val / 200;
+    	//枪械专家：备弹上限随点数提升（50点+7.5% 100点+15% 150点+22.5% 200点+30%）
+    	int gunAmmoPerk = GetSkillValue( id, RPGHERO_PERK_HYPNOSIS );
+    	if( gunAmmoPerk > 0 )
+    	{
+    		int addTenth = gunAmmoPerk * 3 / 2;
+    		ret = ret * ( 1000 + addTenth ) / 1000;
+    	}
+	}
+    //
+    return ret;
+}
+
+
+//---------------------------------------------------------------------------------------
+GetAddonSkillFormulaForWeapon( int id, int parent_id, int skill_num )
+{//return 100;
+    int ret, weapon_type, BaseVal;
+    ret = 0;
+
+    weapon_type = GetSkillValue( id, RPGWEAPON_CLASSS );
+    BaseVal = SendCommand( EXT_GETSKILLBASE, id, skill_num );
+//    return 100;
+
+    int PerkVal, SkillVal;
+    if( skill_num == RPGWEAPON_RELOADFULL && weapon_type != 0 )
+    {
+        //уменьшае?время переза?дк?магазина. пр?полность?прокачанно?
+        //RPGHERO_PERK_QUICKCLIPRELOAD время переза?дк?уменьшается на 75%
+        PerkVal = GetSkillValue( parent_id, RPGHERO_PERK_QUICKCLIPRELOAD );
+        ret =  -BaseVal *  PerkVal * 75 / MAXIMUM_PERK_VALUE / 100;
+    }
+    else
+    if( ( skill_num == RPGWEAPON_RELOAD ) && ( weapon_type == 1 ) )
+    {
+        //уменьшае?время переза?дк?патронов. пр?полность?прокачанно?
+        //RPGHERO_PERK_QUICKSHOTRELOAD время переза?дк?уменьшается на 75%
+        PerkVal = GetSkillValue( parent_id, RPGHERO_PERK_QUICKSHOTRELOAD );
+        //
+        if(PerkVal <= 100)	//пр?100 снимае?33%
+	        ret =  -BaseVal *  PerkVal * 33 / 100 / 100;
+		else				//пр?200 снимае?50%
+			ret =  -BaseVal *  PerkVal * 50 / MAXIMUM_PERK_VALUE / 100;
+    }
+    else
+    if( skill_num == RPGWEAPON_AIMRANGE && weapon_type != 0 )
+    {
+		int AimRangeMinVal;
+		if( weapon_type != 2 )
+			AimRangeMinVal = AIM_RANGE_MIN_VAL;
+		else
+			AimRangeMinVal = AIM_RANGE_SHORTGUN_MIN_VAL;
+
+        //уменьшае?разбро?пуль. пр?полность?прокачанно?
+        //RPGHERO_ACCURACY разбро?раве?AIM_RANGE_MIN_VAL.
+        BaseVal = SendCommand( EXT_GETSKILLBASE, id, skill_num );
+        if( BaseVal > AimRangeMinVal )
+        {
+        	SkillVal = GetSkillValue( parent_id, RPGHERO_ACCURACY );
+	        ret =  - SkillVal * ( BaseVal - AimRangeMinVal )/ MAXIMUM_PERK_VALUE;
+		}
+    }
+
+
+    //ме?ем RPGWEAPON_DAMAGEMIN, RPGWEAPON_DAMAGEMAX
+    if( skill_num == RPGWEAPON_DAMAGEMAX || skill_num == RPGWEAPON_DAMAGEMIN )
+    {
+	    if(weapon_type == 0)	//для перк?боксер
+    	{
+			//枪械专家：力量整体按 175/200 折算
+			int sval = GetGunExpertSkillValue( parent_id, RPGHERO_STRENGTH );
+
+			//
+			ret = ( sval * HAND_DAMAGE_BY_STRENGHT / 100 );
+	    }
+	    else
+	    {
+	    	int sval = GetSkillValue(parent_id, RPGHERO_ACCURACY);
+	    	ret = BaseVal * (DAMAGE_MULT_KOEFF - 1) * sval / MAXIMUM_PERK_VALUE;
+	    	//枪械大师 + 理财高手：武器伤害加成，直接作用到最终伤害
+	    	int gunPct = GunPerkToPercent( GetSkillValue( parent_id, RPGHERO_PERK_HYPNOSIS ) );
+	    	int addMoneyPerk = GetSkillValue( parent_id, RPGHERO_PERK_ADDMONEY ) / 2;
+	    	int damAdd = addMoneyPerk + gunPct * 10;
+	    	if( damAdd > 0 )
+	    		ret = ret + ( BaseVal + ret ) * damAdd / 1000;
+	    }
+
+	}
+	//
+	//枪械大师：射速加成，射击间隔按点数缩短（50点 10% 100点 15% 150点 20% 200点 25%）
+	//射击间隔小于 30 的武器不享受
+	if( skill_num == RPGWEAPON_RELOAD )
+	{
+		int gunSpdPct = GunPerkToPercent( GetSkillValue( parent_id, RPGHERO_PERK_HYPNOSIS ) );
+		if( gunSpdPct > 0 && BaseVal >= 30 )
+			ret = ret - BaseVal * gunSpdPct / 100;
+	}
+	//
+	//枪械大师：换弹速度加成，换弹时间按点数缩短（50点 10% 100点 15% 150点 20% 200点 25%）
+	if( skill_num == RPGWEAPON_RELOADFULL && weapon_type != 0 )
+	{
+		int gunReloadPct = GunPerkToPercent( GetSkillValue( parent_id, RPGHERO_PERK_HYPNOSIS ) );
+		if( gunReloadPct > 0 )
+			ret = ret - BaseVal * gunReloadPct / 100;
+	}
+	//
+    return ret;
+}
+
+
+//---------------------------------------------------------------------------------------
+/*GetAddonSkillFormulaForArmor( int id, int parent_id, int skill_num )
+{
+    int ret, BaseVal;
+    ret = 0;
+	//
+    BaseVal = SendCommand( EXT_GETSKILLBASE, id, skill_num );
+	//
+    if( skill_num == RPGARMOR_DEFENCE )
+    {
+    	int MaxValAddon = MIN_ABS_DEFENCE + ( BaseVal - MIN_REAL_DEFENCE ) *
+    			( MAX_ABS_DEFENCE - MIN_ABS_DEFENCE ) / ( MAX_REAL_DEFENCE - MIN_REAL_DEFENCE );
+		//
+        ret = ( MaxValAddon - BaseVal )* GetSkillValue( parent_id, RPGHERO_ARMOR ) / MAXIMUM_PERK_VALUE;
+	}
+
+    return ret;
+}*/
+
+
+//---------------------------------------------------------------------------------------
+ControlExpTact( int nArmy )
+{
+	static int PrevLevel[ MAX_PLAYER ];
+	iff( true )
+	{
+		int i;
+		for( i = 0; i < MAX_PLAYER; i++ )
+			PrevLevel[ i ] = -1;
+	}
+	//
+	int CurLevel;
+	CurLevel = SendCommand( EXT_GETSKILL, HeroID[ nArmy ], RPGHERO_LEVEL );
+	//
+	if( PrevLevel[ nArmy ] == -1 )
+		PrevLevel[ nArmy ] = CurLevel;
+
+	//
+	static bool sbMustShowExpAdd = false;
+	//
+	if( CurLevel != PrevLevel[ nArmy ] && !SendCommand( EXT_GETSURVIVEMODE ) )
+	{
+		//ShowInventory( 0 );
+		//ShowCharScreen( 1 );
+		//生存直觉天赋：每升一级额外获得的属性点
+		//选了经验大师就固定每级多给 2 点（不再随点数分档）
+		int perkEdu = SendCommand( EXT_GETSKILL, HeroID[ nArmy ], RPGHERO_PERK_EDUCATION );
+		int AddPerLevel = SKILLS_ADD_PER_LEVEL;
+		if( perkEdu > 0 )
+			AddPerLevel += 2;
+		SendCommandA( nArmy, EXT_ADDSKILL, RPGHERO_SKILLSTOADD,
+								AddPerLevel * ( CurLevel - PrevLevel[ nArmy ] ) );
+		PrevLevel[ nArmy ] = CurLevel;
+
+		if(!IsCharacter(Flagman(nArmy)))
+			sbMustShowExpAdd = true;
+		else
+		{
+			ShowExpAddSprite();
+			PlaySFX( SND_INCEXPLEVEL );
+			//born special flying item
+			ApplyFlyingItem( Flagman(nArmy), 2214, 2, 1, 0, 0, 0, 0 );
+		}
+		//
+	    int iHp = SendCommand( EXT_GETSKILL, HeroID[nArmy], RPGHERO__HP );
+	    // Реальный максимум = база по формуле + бонус вампиризма, лежащий в скилле MAXHP
+	    int MaxHp = GetAddonSkillFormulaForHero( HeroID[nArmy], RPGHERO_MAXHP )
+	              + SendCommand( EXT_GETSKILL, HeroID[nArmy], RPGHERO_MAXHP );
+
+	    if( iHp < MaxHp )
+			SendCommandA( nArmy, EXT_RESETHEROHP );
+	}
+	//
+	if(sbMustShowExpAdd && IsCharacter(Flagman(nArmy)))
+	{
+		sbMustShowExpAdd = false;
+		ShowExpAddSprite();
+		PlaySFX( SND_INCEXPLEVEL );
+		//born special flying item
+		ApplyFlyingItem( Flagman(nArmy), 2214, 2, 1, 0, 0, 0, 0 );
+	}
+}
