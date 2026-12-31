@@ -1,0 +1,1272 @@
+#define COMMONPERKS_H	aaa
+//Ð¾Ð±Ñ€Ð°Ð±Ð¾Ñ‚Ðº?Ð¿Ñ€Ð°ÐºÑ‚Ð¸Ñ‡ÐµÑÐº?Ð²ÑÐµÑ… Ð¿ÐµÑ€ÐºÐ¾Ð² Ð²Ñ‹Ð½ÐµÑÐµÐ½Ð° ÑÑŽÐ´Ð°.
+//Ð½ÐµÐºÐ¾Ñ‚Ð¾Ñ€Ñ‹?Ð¿ÐµÑ€Ðº?Ð¾Ð±Ñ€Ð°Ð±Ð°Ñ‚Ñ‹Ð²Ð°ÑŽÑ‚? ?hero.lgc, ?? Ð²Ð»?ÑŽÑ‚ Ð¿Ñ€Ð¾ÑÑ‚Ð¾ Ð½Ð° ÑÐºÐ¸Ð»Ð»Ñ‹ Ð³ÐµÑ€Ð¾Ñ.
+
+//---------------------------------------------------------------------------
+static int StartBlinkTime = 0;   //Ð²Ñ€ÐµÐ¼Ñ Ð½Ð°Ñ‡Ð°Ð»Ð° Ð¼Ð¸Ð³Ð°Ð½Ð¸Ñ
+
+//---------------------------------------------------------------------------
+//forward definitions
+BlinkSecretObjects();
+BlinkTact();
+EduMarkTact( int nArmy );
+
+
+//---------------------------------------------------------------------------
+//Ð¼Ð°ÑÑÐ¸Ð², Ñ…Ñ€Ð°Ð½ÑÑ‰Ð¸?Ð²Ñ€ÐµÐ¼Ñ Ð¿ÐµÑ€ÐºÐ¾Ð² ?Ð¼Ð¸Ð»Ð»Ð¸ÑÐµÐºÑƒÐ½Ð´Ð°?Ð´Ð»Ñ Ð·Ð½Ð°Ñ‡ÐµÐ½Ð¸Ð¹ Ð¿ÐµÑ€Ðº?0..200
+//Ð²Ñ‹ÑÑ‡Ð¸Ñ‚Ñ‹Ð²Ð°ÐµÑ‚ÑÑ Ð°Ð²Ñ‚Ð¾Ð¼Ð°Ñ‚Ð¸Ñ‡ÐµÑÐº?Ñ‡ÐµÑ€Ðµ?ÑÐ¾Ð¾Ñ‚Ð²ÐµÑ‚ÑÑ‚Ð²ÑƒÑŽÑ‰Ð¸?Ð¼Ð°ÑÑÐ¸Ð²?
+static bool gbInitialized = false;
+static int AutoHealingTimesCalced[ MAXIMUM_PERK_VALUE + 1 ];
+static int HypnosisTimesCalced[ MAXIMUM_PERK_VALUE + 1 ];
+static int SecretsVisionTimesCalced[ MAXIMUM_PERK_VALUE + 1 ];
+static int HypnosisRadiusCalced[ MAXIMUM_PERK_VALUE + 1 ];
+
+
+//---------------------------------------------------------------------------
+CalculateTimes( int *Times, int *PerkVals, int *TimesCalced, int iSize )
+{
+    int i, j;
+    for( j = 0; j < MAXIMUM_PERK_VALUE + 1; j++ )
+        TimesCalced[ j ] = 0;
+
+    //Ð¸Ð½Ð¸Ñ†Ð¸Ð°Ð»Ð¸Ð·Ð¸Ñ€ÑƒÐµÐ¼ Ð¿ÐµÑ€Ð²Ñ‹Ð¹ ÑÐ»ÐµÐ¼ÐµÐ½?
+    TimesCalced[ PerkVals[ 0 ] ] = Times[ 0 ];
+
+    //Ð·Ð°Ð¿Ð¾Ð»Ð½ÑÐµÐ¼ Ð¼Ð°ÑÑÐ¸Ð² TimesCalced
+    for( i = 1; i < iSize ; i++ )
+    {
+        //Ð¸Ð½Ð¸Ñ†Ð¸Ð°Ð»Ð¸Ð·Ð¸Ñ€ÑƒÐµÐ¼ ÑÐ»ÐµÐ¼ÐµÐ½Ñ‚Ñ‹ ( PerkVals_i-1, PerkVals_i ].
+        int len, val, pos;
+        len = PerkVals[ i ] - PerkVals[ i - 1 ];
+        val = Times[ i ] - Times[ i - 1 ];
+
+        for( j = PerkVals[ i - 1 ] + 1; j <= PerkVals[ i ]; j++ )
+        {
+            pos = j - PerkVals[ i - 1 ];
+            TimesCalced[ j ] = Times[ i - 1 ] + val * pos / len;
+        }
+    }
+}
+
+
+//---------------------------------------------------------------------------
+InitArraysIfNeeded()
+{
+	if( !gbInitialized )
+	{
+		gbInitialized = true;
+		int i;
+		for( i = 0; i < MAXIMUM_PERK_VALUE + 1; i++ )
+		{
+			AutoHealingTimesCalced[ i ] = 0;
+			HypnosisTimesCalced[ i ] = 0;
+			SecretsVisionTimesCalced[ i ] = 0;
+			HypnosisRadiusCalced[ i ] = 0;
+		}
+	}
+}
+
+
+//---------------------------------------------------------------------------
+CalculatePerksTimes()
+{
+	InitArraysIfNeeded();
+	//
+    CalculateTimes( AutoHealingTimes, AutoHealingPerkVals, AutoHealingTimesCalced,
+                                              sizeof( AutoHealingPerkVals ) / 4 );
+    CalculateTimes( HypnosisTimes, HypnosisPerkVals, HypnosisTimesCalced,
+                                                 sizeof( HypnosisPerkVals ) / 4 );
+    CalculateTimes( SecretsVisionTimes, SecretsVisionPerkVals, SecretsVisionTimesCalced,
+                                             sizeof( SecretsVisionPerkVals ) / 4 );
+    CalculateTimes( HypnosisRadius, HypnosisPerkVals, HypnosisRadiusCalced,
+                                             sizeof( HypnosisPerkVals ) / 4 );
+	//
+	//int j;
+	//LogToConsole("sss");
+    //for( j = 0; j < MAXIMUM_PERK_VALUE + 1; j++ )
+    //    LogToConsole(itoa(HypnosisRadiusCalced[ j ]));
+}
+
+
+//---------------------------------------------------------------------------
+#define MAX_HYPN_UNITS	100	//Ð¼Ð°ÐºÑÐ¸Ð¼Ð°Ð»ÑŒÐ½Ð¾Ðµ ÐºÐ¾?Ð²Ð¾ Ð¾Ð´Ð½Ð¾Ð²Ñ€ÐµÐ¼ÐµÐ½Ð½Ð¾ Ð³Ð¸Ð¿Ð½Ð¾Ñ‚Ð¸Ð·Ð¸Ñ€ÑƒÐµÐ¼Ñ‹?Ð¼Ð¾Ð½ÑÑ‚Ñ€Ð¾Ð²
+
+//---------------------------------------------------------------------------
+static int UnitsToHypn[MAX_HYPN_UNITS];
+static int TimesToHypn[MAX_HYPN_UNITS];
+static int InitTimes[MAX_HYPN_UNITS];
+static int HypnLabels[MAX_HYPN_UNITS];
+static int HypnCnt = 0;
+
+
+//---------------------------------------------------------------------------
+DeleteHypnUnitNum(int i )
+{
+	HypnCnt--;
+	if(UnitsToHypn[i])
+		Action( UnitsToHypn[i], ACT_DELETE_ITEM, -555 );//ÑƒÐ´Ð°Ð»ÑÐµÐ¼ Ð¼ÐµÑ‚Ðº??Ð³Ð¸Ð¿Ð½Ð¾Ð·?
+	//
+	UnitsToHypn[i] = UnitsToHypn[HypnCnt];
+	TimesToHypn[i] = TimesToHypn[HypnCnt];
+	InitTimes[i] = InitTimes[HypnCnt];
+	Destroy( HypnLabels[i] );
+	HypnLabels[i] = HypnLabels[HypnCnt];
+}
+
+
+//---------------------------------------------------------------------------
+DeleteHypnMonster(int unit)
+{
+	int i;
+	for( i = 0; i < HypnCnt; i++ )
+	if( UnitsToHypn[i] == unit )
+	{
+		DeleteHypnUnitNum(i);
+		return;
+	}
+}
+
+
+//---------------------------------------------------------------------------
+//Ð³Ð¸Ð¿Ð½Ð¾Ð· - ÐµÑÐ»Ð¸ ÐºÑƒÑ€ÑÐ¾Ñ€ Ð½Ð°Ð²ÐµÐ´Ðµ?Ð½Ð° Ð¼Ð¾Ð½ÑÑ‚Ñ€??Ñ‚ÐµÑ‡ÐµÐ½Ð¸?Ð¾Ð¿Ñ€ÐµÐ´ÐµÐ»ÐµÐ½Ð½Ð¾Ð³?Ð²Ñ€ÐµÐ¼ÐµÐ½?
+HypnosisTact( int nArmy, int heroId )
+{
+	int i;
+   	int CurTime = GetTime();
+
+    //ÑÐ¾Ð·Ð´Ð°Ðµ?(ÐµÑÐ»Ð¸ Ð½Ð°Ð´Ð¾) ?Ð¿ÐµÑ€ÐµÐ¼ÐµÑ‰Ð°ÐµÐ¼ Ð¼ÐµÑ‚Ðº?Ð³Ð¸Ð¿Ð½Ð¾Ð·?
+    for( i = 0; i < HypnCnt; i++ )
+    {
+		int x = GetX(UnitsToHypn[i]);
+		int y = GetY(UnitsToHypn[i]);
+		int z = GetZ(UnitsToHypn[i]);
+    	if(!HypnLabels[i])
+    		HypnLabels[i] = CreateSprite(1354,0,0,0);
+		if(HypnLabels[i])
+		{
+			Action( HypnLabels[i], ACT_CHANGE_COOR, x, y + 1000, z + 1000 + 0 );
+			int dir = 255 * (CurTime - InitTimes[i]) / TimesToHypn[i];
+			if( dir > 250 )
+				dir = 250;
+			Action( HypnLabels[i], ACT_CHANGE_DIRECTION, dir );
+		}
+    }
+
+	//Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÑÐµÐ¼ Ð¾Ð´Ð¸Ð½ Ñ€Ð°??100 Ð¼Ð¸Ð»Ð»Ð¸ÑÐµÐºÑƒÐ½?
+	static int PrevTime = 0;
+	if( PrevTime && CurTime - PrevTime < 100 )
+		return;
+	PrevTime = CurTime;
+	//
+    int PerkVal = SendCommand( EXT_GETSKILL, heroId, RPGHERO_PERK_HYPNOSIS );
+    if( PerkVal < HypnosisPerkVals[ 0 ] )
+    	return;
+	int Radius = HypnosisRadiusCalced[PerkVal];
+	//LogToConsole( itoa(HypnCnt) );
+	//LogToConsole( itoa(Radius) );
+	//
+    int iX = GetInputAction(IA_MOUSE_X);
+    int iY = GetInputAction(IA_MOUSE_Y);
+
+    //zmNEW2006Jul11
+    int flX, flY, flZ;
+    if(bOld_Heroes[nArmy] && OldHeroes[nArmy] )
+    {
+    	flX = GetX(OldHeroes[nArmy]);
+    	flY = GetY(OldHeroes[nArmy]);
+    	flZ = GetZ(OldHeroes[nArmy]);
+    }
+    else
+    {
+    	flX = GetX(Flagman(nArmy));
+    	flY = GetY(Flagman(nArmy));
+    	flZ = GetZ(Flagman(nArmy));
+    }
+
+    //ÑƒÐ´Ð°Ð»ÑÐµÐ¼ ÑŽÐ½Ð¸Ñ‚Ð¾Ð², ÐºÐ¾? Ð·Ð° Ñ€Ð°Ð´Ð¸ÑƒÑÐ¾Ð¼ Ð³Ð¸Ð¿Ð½Ð¾Ð·??ÐºÐ¾Ð³Ð¾ ÑƒÐ¶?Ð½Ð°Ð´Ð¾ Ð³Ð¸Ð¿Ð½Ð¾Ñ‚Ð¸Ð·Ð¸Ñ€Ð¾Ð²Ð°Ñ‚?(Ð³Ð¸Ð¿Ð½Ð¾Ñ‚Ð¸Ð·Ð¸Ñ€? Ð¿Ñ€?ÑÑ‚Ð¾Ð¼)
+    i = 0;
+    while( i < HypnCnt )
+    {
+    	bool ToDelete = !UnitsToHypn[i] || ( SizeTo(UnitsToHypn[i], iX, iY+GetZ(UnitsToHypn[i])) > Radius );
+    	//zmNEW2006Jul11
+    	if(!ToDelete && UnitsToHypn[i])
+    	{
+    		int t = IsLineUnderGround(flX, flY, flZ+20, GetX(UnitsToHypn[i]), GetY(UnitsToHypn[i]), GetZ(UnitsToHypn[i])+20);
+    		if(t)
+    			ToDelete = true;
+			//Log2(" t = " + itoa(t) + ", " + itoa(flX) + ", " + itoa(flY) + ", " + itoa(flZ) + ", " +
+			// itoa(GetX(UnitsToHypn[i])) + ", " + itoa(GetY(UnitsToHypn[i])) + ", " + itoa( GetZ(UnitsToHypn[i])));
+    	}
+    	//
+        if( !ToDelete && CurTime - InitTimes[i] > TimesToHypn[i] )
+        {
+			//Ð²Ñ‹ÑÑ‡Ð¸Ñ‚Ñ‹Ð²Ð°Ðµ?Ð´Ð»Ð¸Ñ‚ÐµÐ»ÑŒÐ½Ð¾ÑÑ‚ÑŒ Ð·Ð°Ð³Ð¸Ð¿Ð½Ð¾Ñ‚Ð¸Ð·Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð½Ð¾ÑÑ‚?
+			//skill==0 -> len = 5sec; skill==100 -> len = 60sec;
+			int len = 5000 + (60000-5000) * (PerkVal-0)/(100-0);
+			len = len / 2;	//zmNEW
+			len += Action( UnitsToHypn[i], ACT_GET_HP );	//zmNEW
+			SendCommandA( nArmy, EXT_ADDHYPNMONSTER, UnitsToHypn[i], len );
+			//
+        	Hypnotize( UnitsToHypn[i], len );
+            //Ð´Ð¾Ð±Ð°Ð²Ð»ÑÐµÐ¼ exp
+            //zm2006Jan30. Ð±Ð¾Ð»ÑŒÑˆÐµ Ð½Ðµ Ð´Ð¾Ð±Ð°Ð²Ð»ÑÐµÐ¼, ?? Ð³Ð¸Ð¿Ð½Ð¾Ð· Ð½Ðµ Ð²ÐµÑ‡Ð½Ñ‹Ð¹, Ð´Ð¾Ð±Ð°Ð²Ð»ÑÐµÐ¼ Ð¿Ñ€?ÑÐ¼ÐµÑ€Ñ‚Ð¸
+            //int hp = Action( UnitsToHypn[i], ACT_GET_HP );
+		    //int hp = GetVidData(GetVid(UnitsToHypn[i]),VID_MAXHP);
+            //if( hp > 0 )
+            //	SendCommandA( nArmy, EXT_ADDSKILL, RPGHERO_EXP, hp );
+			ToDelete = true;
+        }
+        //
+    	if(ToDelete)
+    		DeleteHypnUnitNum(i);
+    	else
+    		i++;
+    }
+
+    //Ð½Ð°Ñ…Ð¾Ð´Ð¸?ÑŽÐ½Ð¸Ñ‚Ð¾Ð², ÐºÐ¾? Ð½Ð°Ñ…Ð¾?Ñ‚ÑÑ ?Ð´Ð°Ð½Ð½Ñ‹Ð¹ Ð¼Ð¾Ð¼ÐµÐ½Ñ‚ Ð¿Ð¾?Ð³Ð¸Ð¿Ð½Ð¾Ñ‚Ð¸Ð·Ð¸Ñ€ÑƒÐµÐ¼Ð¾?Ð¾Ð±Ð»Ð°ÑÑ‚ÑŒÑŽ
+	int z = GetGroundZ( iX, iY );
+	for( i = FirstInBox(iX-Radius,iY-Radius,iX+Radius,iY+Radius+z); i; i = NextInBox() )
+	{
+		if( SizeTo(i, iX, iY+GetZ(i)) <= Radius && !Action(i, ACT_HAVE_ITEM, -555) &&
+			Action(i,ACT_GET_ARMY)==1 && (IsMonsterVid(GetVid(i)) || IsMonstToHypnVid(GetVid(i)) )
+			&& !HaveLink( i, SURVIVE_FREEZE_EFFECT ) )	//*zm2006Jul31 - Ð²Ð¾?Ñ Ñ‡ÑƒÐ´Ð°? Ð·Ð°Ð±Ñ‹?ÑÐ¾Ð²ÑÐµÐ¼...
+		{
+	    	//zmNEW2006Jul11
+    		int t = IsLineUnderGround(flX, flY, flZ+20, GetX(i), GetY(i), GetZ(i)+20);
+    		if(!t)
+			{
+				UnitsToHypn[HypnCnt] = i;
+   				TimesToHypn[HypnCnt] = HypnosisTimesCalced[ PerkVal ];
+	   			InitTimes[HypnCnt] = CurTime;
+	   			HypnLabels[HypnCnt] = 0;
+   				Action( UnitsToHypn[HypnCnt], ACT_ADD_ITEM, -555 );
+
+		        //Ð¸Ð·Ð¼Ðµ?ÐµÐ¼ Ð²Ñ€ÐµÐ¼Ñ, Ð½ÐµÐ¾Ð±? Ð´Ð»Ñ Ð³Ð¸Ð¿Ð½Ð¾Ð·? ?Ð·Ð°Ð²Ð¸ÑÐ¸Ð¼Ð¾ÑÑ‚?Ð¾Ñ‚ hp Ð¼Ð¾Ð½ÑÑ‚Ñ€?
+    		    int Hp = Action( i, ACT_GET_HP );
+        		TimesToHypn[HypnCnt] = TimesToHypn[HypnCnt] * Hp / HYPNOSIS_ENEMY_HP;
+		        //
+    		    if(HypnCnt < MAX_HYPN_UNITS - 1 )
+   					HypnCnt++;
+			}
+		}
+	}
+}
+
+
+//---------------------------------------------------------------------------
+//枪械大师代价：生命/力量/移速/智力的实际效果按 175 折算（见 hero.lgc 公式）
+
+//植入体智力门槛判定结果（PerksTact 后段更新；为 1 时由门槛逻辑接管生命/力量/移速）
+static int giImplLastPen[ MAX_PLAYER ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+
+//---------------------------------------------------------------------------
+//Implant intelligence gate: when intelligence is below the implant
+//requirement, health / strength / accuracy / move speed are halved.
+//Requirement table follows weapon.db Level values:
+//gen1 3/8/15 -> 0/15/30, gen2 20/25/33 -> 15/30/45, gen3 40/50/60 -> 30/45/60
+ImplantNeedInt( int lvl )
+{
+	if( lvl >= 60 )
+		return 60;
+	if( lvl >= 50 )
+		return 45;
+	if( lvl >= 40 )
+		return 30;
+	if( lvl >= 33 )
+		return 45;
+	if( lvl >= 25 )
+		return 30;
+	if( lvl >= 20 )
+		return 15;
+	if( lvl >= 15 )
+		return 30;
+	if( lvl >= 8 )
+		return 15;
+	return 0;
+}
+
+static int giImplLastNeed[ MAX_PLAYER ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giImplHealthOrig[ MAX_PLAYER ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giImplStrengthOrig[ MAX_PLAYER ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giImplAccuracyOrig[ MAX_PLAYER ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+//last value written by the penalty: the engine re-adds the implant bonus on
+//top of it, so (current - written) is exactly the bonus that has to be removed
+static int giImplWroteH[ MAX_PLAYER ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giImplWroteS[ MAX_PLAYER ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giImplWroteA[ MAX_PLAYER ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giImplSpeedOrig[ MAX_PLAYER ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giImplWroteV[ MAX_PLAYER ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giImplZeroFrames[ MAX_PLAYER ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+//implant bonus measured against the clean reference (cached while penalized)
+static int giImplBonusH[ MAX_PLAYER ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giImplBonusS[ MAX_PLAYER ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giImplBonusA[ MAX_PLAYER ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giImplBonusV[ MAX_PLAYER ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+
+//"intelligence low, chip overload" popup (vid 420):
+//3 flashes with a 1s period, then held still for 3s (6s total), once per equipped implant
+#define IMPL_WARN_VID			420
+#define IMPL_WARN_Z				3000
+#define IMPL_WARN_HALF			500		//half of the 1s flash period
+#define IMPL_WARN_BLINK_TOTAL	3000	//3 flashes
+#define IMPL_WARN_TOTAL			6000	//blinking + 3s hold
+
+ImplantWarnCreate()
+{
+	int s = CreateSprite( IMPL_WARN_VID, ScreenX() / 2,
+		ScreenY() / 2 + IMPL_WARN_Z, IMPL_WARN_Z );
+	Log( "IMPLWARN create spr=" + itoa( s ) + " scr=" + itoa( ScreenX() ) + "x" + itoa( ScreenY() ) );
+	return s;
+}
+
+ImplantLimitTact( int nArmy )
+{
+	int heroId = HeroID[ nArmy ];
+	if( !heroId )
+		return;
+
+	int need = 0;
+	int i;
+	for( i = INV_IMPL1; i <= INV_IMPL3; i++ )
+	{
+		int itemId = SendCommandA( nArmy, EXT_GETITEMID, i );
+		if( itemId )
+		{
+			int n = ImplantNeedInt( SendCommand( EXT_GETSKILL, itemId, RPGIMPLANT_LEVEL ) );
+			if( n > need )
+				need = n;
+		}
+	}
+	//both the item id and the implant level can read back as 0 for a few frames
+	//(inventory open, re-equip), which used to flap the penalty on and off:
+	//keep the last verdict for a second, drop it only after a full second
+	if( need > 0 )
+		giImplZeroFrames[ nArmy ] = 0;
+	else
+	{
+		if( giImplZeroFrames[ nArmy ] < 60 )
+			need = giImplLastNeed[ nArmy ];
+		giImplZeroFrames[ nArmy ] = giImplZeroFrames[ nArmy ] + 1;
+	}
+	//judged by the CURRENT intelligence: an implant that grants +int may satisfy
+	//its own requirement (intended design)
+	int intel = SendCommand( EXT_GETSKILL, heroId, RPGHERO_INTELLIGENCE );
+	int penalty = 0;
+	if( need > 0 && intel < need )
+		penalty = 1;
+
+	if( need != giImplLastNeed[ nArmy ] || penalty != giImplLastPen[ nArmy ] )
+	{
+		Log( "IMPLGATE army=" + itoa( nArmy ) + " need=" + itoa( need )
+			+ " intel=" + itoa( intel ) + " pen=" + itoa( penalty ) );
+		giImplLastNeed[ nArmy ] = need;
+		giImplLastPen[ nArmy ] = penalty;
+	}
+
+	int spdBase = SendCommand( EXT_GETSKILLBASE, heroId, RPGHERO_SPEED );
+	int origSpd = giImplSpeedOrig[ nArmy ];
+	if( origSpd <= 0 )
+	{
+		//after a save/load the statics are gone: RPGHERO_UNKNOWN keeps the reference.
+		//Values below 100000 are leftovers of an older (broken) build, they are dropped.
+		int st = SendCommand( EXT_GETSKILL, heroId, RPGHERO_UNKNOWN );
+		if( st >= 100000 )
+			origSpd = st - 100000;
+		else if( st != 0 )
+			SendCommandA( nArmy, EXT_SETSKILL, RPGHERO_UNKNOWN, 0 );
+	}
+	int halfSpd = 0;
+
+	//reference values for the 50% cut: stored base skills recorded on every frame
+	//WITHOUT the penalty, so an implant equipped afterwards is not a part of them.
+	//In this build GETSKILL without the flag already returns the DISPLAYED value
+	//(base + implant bonus), so the pure base has to come from GETSKILLBASE
+	int hBase = SendCommand( EXT_GETSKILLBASE, heroId, RPGHERO_HEALTH );
+	int sBase = SendCommand( EXT_GETSKILLBASE, heroId, RPGHERO_STRENGTH );
+	int aBase = SendCommand( EXT_GETSKILLBASE, heroId, RPGHERO_ACCURACY );
+
+	if( penalty )
+	{
+		if( giImplHealthOrig[ nArmy ] <= 0 )
+			giImplHealthOrig[ nArmy ] = hBase;
+		if( giImplStrengthOrig[ nArmy ] <= 0 )
+			giImplStrengthOrig[ nArmy ] = sBase;
+		if( giImplAccuracyOrig[ nArmy ] <= 0 )
+			giImplAccuracyOrig[ nArmy ] = aBase;
+
+		if( origSpd <= 0 )
+		{
+			origSpd = spdBase;
+			giImplSpeedOrig[ nArmy ] = origSpd;
+		}
+		if( SendCommand( EXT_GETSKILL, heroId, RPGHERO_UNKNOWN ) != 100000 + origSpd )
+			SendCommandA( nArmy, EXT_SETSKILL, RPGHERO_UNKNOWN, 100000 + origSpd );
+
+		//the engine draws the stored base PLUS the implant bonus, so the bonus has
+		//to be subtracted from the halved target. The bonus is the gap between the
+		//displayed value (GETSKILL with the flag) and the stored base
+		//(GETSKILLBASE); GETSKILL without the flag already equals the displayed one
+		int hBonus = SendCommand( EXT_GETSKILL, heroId, RPGHERO_HEALTH, 1 ) - hBase;
+		int sBonus = SendCommand( EXT_GETSKILL, heroId, RPGHERO_STRENGTH, 1 ) - sBase;
+		int aBonus = SendCommand( EXT_GETSKILL, heroId, RPGHERO_ACCURACY, 1 ) - aBase;
+		int vBonus = SendCommand( EXT_GETSKILL, heroId, RPGHERO_SPEED, 1 ) - spdBase;
+		if( hBonus < 0 )
+			hBonus = 0;
+		if( sBonus < 0 )
+			sBonus = 0;
+		if( aBonus < 0 )
+			aBonus = 0;
+		if( vBonus < 0 )
+			vBonus = 0;
+		giImplBonusH[ nArmy ] = hBonus;
+		giImplBonusS[ nArmy ] = sBonus;
+		giImplBonusA[ nArmy ] = aBonus;
+		giImplBonusV[ nArmy ] = vBonus;
+
+		int hHalf = giImplHealthOrig[ nArmy ] / 2 - hBonus;
+		int sHalf = giImplStrengthOrig[ nArmy ] / 2 - sBonus;
+		int aHalf = giImplAccuracyOrig[ nArmy ] / 2 - aBonus;
+		halfSpd = origSpd / 2 - vBonus;
+
+		//a stored skill cannot go below zero: with a big implant bonus the target
+		//base may be negative, in that case the best we can do is zero
+		if( hHalf < 0 )
+			hHalf = 0;
+		if( sHalf < 0 )
+			sHalf = 0;
+		if( aHalf < 0 )
+			aHalf = 0;
+		if( halfSpd < 0 )
+			halfSpd = 0;
+		if( hBase != hHalf )
+			SendCommandA( nArmy, EXT_SETSKILL, RPGHERO_HEALTH, hHalf );
+		if( sBase != sHalf )
+			SendCommandA( nArmy, EXT_SETSKILL, RPGHERO_STRENGTH, sHalf );
+		if( aBase != aHalf )
+			SendCommandA( nArmy, EXT_SETSKILL, RPGHERO_ACCURACY, aHalf );
+		if( spdBase != halfSpd )
+			SendCommandA( nArmy, EXT_SETSKILL, RPGHERO_SPEED, halfSpd );
+		giImplWroteH[ nArmy ] = 1;
+		giImplWroteS[ nArmy ] = 1;
+		giImplWroteA[ nArmy ] = 1;
+		giImplWroteV[ nArmy ] = 1;
+	}
+	else
+	{
+		//restore ONLY right after a penalty was lifted: writing the remembered
+		//values on every frame would undo any external change (level up, cheat codes)
+		if( giImplWroteH[ nArmy ] > 0 || giImplWroteS[ nArmy ] > 0
+		 || giImplWroteA[ nArmy ] > 0 || giImplWroteV[ nArmy ] > 0 )
+		{
+			if( origSpd > 0 && spdBase != origSpd )
+				SendCommandA( nArmy, EXT_SETSKILL, RPGHERO_SPEED, origSpd );
+			if( giImplHealthOrig[ nArmy ] > 0 && hBase != giImplHealthOrig[ nArmy ] )
+				SendCommandA( nArmy, EXT_SETSKILL, RPGHERO_HEALTH, giImplHealthOrig[ nArmy ] );
+			if( giImplStrengthOrig[ nArmy ] > 0 && sBase != giImplStrengthOrig[ nArmy ] )
+				SendCommandA( nArmy, EXT_SETSKILL, RPGHERO_STRENGTH, giImplStrengthOrig[ nArmy ] );
+			if( giImplAccuracyOrig[ nArmy ] > 0 && aBase != giImplAccuracyOrig[ nArmy ] )
+				SendCommandA( nArmy, EXT_SETSKILL, RPGHERO_ACCURACY, giImplAccuracyOrig[ nArmy ] );
+		}
+		else
+		{
+			//record the reference only in a clean (never penalized) state:
+			//recording while the penalty flaps would remember the halved values
+			giImplHealthOrig[ nArmy ] = hBase;
+			giImplStrengthOrig[ nArmy ] = sBase;
+			giImplAccuracyOrig[ nArmy ] = aBase;
+			giImplSpeedOrig[ nArmy ] = spdBase;
+		}
+		if( SendCommand( EXT_GETSKILL, heroId, RPGHERO_UNKNOWN ) != 0 )
+			SendCommandA( nArmy, EXT_SETSKILL, RPGHERO_UNKNOWN, 0 );
+		giImplWroteH[ nArmy ] = 0;
+		giImplWroteS[ nArmy ] = 0;
+		giImplWroteA[ nArmy ] = 0;
+		giImplWroteV[ nArmy ] = 0;
+		giImplBonusH[ nArmy ] = 0;
+		giImplBonusS[ nArmy ] = 0;
+		giImplBonusA[ nArmy ] = 0;
+		giImplBonusV[ nArmy ] = 0;
+	}
+
+	//safety: keep the current HP inside the max reported by the hero screen
+	int maxHp = SendCommand( EXT_GETSKILL, heroId, RPGHERO_MAXHP, 1 );
+	if( penalty )
+	{
+		int hp = SendCommand( EXT_GETSKILL, heroId, RPGHERO__HP );
+		if( maxHp > 0 && hp > maxHp )
+			SendCommandA( nArmy, EXT_ADDSKILL, RPGHERO__HP, maxHp - hp );
+	}
+
+	//unequip detection also runs from InventoryTact: the chip may be taken off
+	//and put back while the inventory is open, when this tact is paused
+	ImplantWarnEquipTact( nArmy );
+
+	//popup: armed by the penalty, shown once once the inventory is closed;
+	//it must not restart while the same penalty stays active, and never without
+	//a chip in the slot (the penalty lingers ~1s after the chip is taken off)
+	if( penalty && !giImplWarnArmed[ nArmy ] && !giImplWarnDone[ nArmy ]
+		&& giImplWarnEmpty[ nArmy ] < IMPL_WARN_EMPTY_FRAMES )
+	{
+		giImplWarnArmed[ nArmy ] = 1;
+		giImplWarnStart[ nArmy ] = 0;
+	}
+	if( !penalty )
+	{
+		giImplWarnArmed[ nArmy ] = 0;
+		giImplWarnDone[ nArmy ] = 0;
+		giImplWarnStart[ nArmy ] = 0;
+		if( giImplWarnSpr[ nArmy ] )
+		{
+			Destroy( giImplWarnSpr[ nArmy ] );
+			giImplWarnSpr[ nArmy ] = 0;
+		}
+	}
+	if( giImplWarnArmed[ nArmy ] && !g_bInventoryIsShown )
+	{
+		int wt = GetTime();
+		if( giImplWarnStart[ nArmy ] == 0 )
+		{
+			giImplWarnStart[ nArmy ] = wt;
+			giImplWarnLast[ nArmy ] = wt;
+			giImplWarnOn[ nArmy ] = 1;
+			giImplWarnSpr[ nArmy ] = ImplantWarnCreate();
+			Log( "IMPLWARN start army=" + itoa( nArmy ) );
+		}
+		else
+		{
+			int el = wt - giImplWarnStart[ nArmy ];
+			if( el < IMPL_WARN_BLINK_TOTAL )
+			{
+				if( wt - giImplWarnLast[ nArmy ] >= IMPL_WARN_HALF )
+				{
+					giImplWarnLast[ nArmy ] = wt;
+					giImplWarnOn[ nArmy ] = 1 - giImplWarnOn[ nArmy ];
+					if( giImplWarnOn[ nArmy ] )
+						giImplWarnSpr[ nArmy ] = ImplantWarnCreate();
+					else if( giImplWarnSpr[ nArmy ] )
+					{
+						Destroy( giImplWarnSpr[ nArmy ] );
+						giImplWarnSpr[ nArmy ] = 0;
+					}
+				}
+			}
+			else
+			{
+				//blinking done: keep it visible, then remove
+				if( !giImplWarnSpr[ nArmy ] )
+					giImplWarnSpr[ nArmy ] = ImplantWarnCreate();
+				if( el >= IMPL_WARN_TOTAL )
+				{
+					Destroy( giImplWarnSpr[ nArmy ] );
+					giImplWarnSpr[ nArmy ] = 0;
+					giImplWarnArmed[ nArmy ] = 0;
+					giImplWarnDone[ nArmy ] = 1;
+				}
+			}
+		}
+	}
+}
+
+
+//---------------------------------------------------------------------------
+//无名之辈：该天赋不提供任何加成，也不允许分配点数
+static int LastChallVal[ MAX_PLAYER ];
+
+//reset to 0 on every tact (old saves may keep a stale value)
+ChallengerPerkResetTact( int nArmy )
+{
+	int heroId = HeroID[ nArmy ];
+	if( !heroId )
+		return;
+	int val = SendCommand( EXT_GETSKILL, heroId, RPGHERO_PERK_HANDTOHAND );
+	if( val == 0 )
+	{
+		LastChallVal[ nArmy ] = 0;
+		return;
+	}
+	SendCommandA( nArmy, EXT_SETSKILL, RPGHERO_PERK_HANDTOHAND, 0 );
+	if( val != LastChallVal[ nArmy ] )
+		Log( "PCHALRESET army=" + itoa( nArmy ) + " from=" + itoa( val ) );
+	LastChallVal[ nArmy ] = val;
+}
+
+
+//---------------------------------------------------------------------------
+//Ñ„ÑƒÐ½ÐºÑ†Ð¸Ñ, Ð²Ñ‹Ð·Ñ‹Ð²Ð°ÑŽÑ‰?? ÐºÐ°Ð¶Ð´Ñ‹Ð¹ Ñ‚Ð°ÐºÑ‚, ?Ð¾ÑÐ½Ð¾Ð²Ð½Ð¾Ð¼ Ð¾Ð±Ñ€Ð°Ð±Ð°Ñ‚Ñ‹Ð²Ð°ÑŽÑ‰? Ð¿ÐµÑ€Ðº?
+//?ÐºÐ¾Ñ‚Ð¾Ñ€Ñ‹?Ð¿Ð¾Ð´ÑÑ‡Ð¸Ñ‚Ñ‹Ð²Ð°ÐµÑ‚? Ð´Ð»Ð¸Ñ‚ÐµÐ»ÑŒÐ½Ð¾ÑÑ‚ÑŒ Ñ‡ÐµÐ³Ð¾-Ð»Ð¸Ð±Ð¾ Ð²Ð¾ Ð²Ñ€ÐµÐ¼ÐµÐ½?
+PerksTact( int nArmy )
+{
+	InitArraysIfNeeded();
+	//
+	int heroId = HeroID[ nArmy ];
+
+	//无名之辈：不提供加成，也不允许分配点数
+	ChallengerPerkResetTact( nArmy );
+
+
+	// Ð¿Ð¾ÑÐ»ÐµÐ´Ð½ÐµÐµ Ð¸Ð·Ð²ÐµÑÑ‚Ð½Ð¾Ðµ Ð·Ð½Ð°Ñ‡ÐµÐ½Ð¸Ðµ Ð¿ÐµÑ€ÐºÐ° Ð²Ð°Ð¼Ð¿Ð¸Ñ€Ð¸Ð·Ð¼Ð° (-1 = ÐµÑ‰Ñ‘ Ð½Ðµ Ð¸Ð½Ð¸Ñ†Ð¸Ð°Ð»Ð¸Ð·Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¾)
+	static int LastPerkVamp[ MAX_PLAYER ] = { -1, -1, -1, -1, -1, -1, -1, -1 };
+
+	// --- Ð’Ð°Ð¼Ð¿Ð¸Ñ€Ð¸Ð·Ð¼: ÑÑ€Ð°Ð±Ð°Ñ‚Ñ‹Ð²Ð°ÐµÐ¼ Ð¢ÐžÐ›Ð¬ÐšÐž Ð² Ð¼Ð¾Ð¼ÐµÐ½Ñ‚ Ð¸Ð·Ð¼ÐµÐ½ÐµÐ½Ð¸Ñ Ð¿ÐµÑ€ÐºÐ° ---
+	// Ð”Ð²Ð¸Ð¶Ð¾Ðº Ð½Ðµ Ð¿ÐµÑ€ÐµÑÑ‡Ð¸Ñ‚Ñ‹Ð²Ð°ÐµÑ‚ MaxHP Ð¿Ñ€Ð¸ Ð¸Ð·Ð¼ÐµÐ½ÐµÐ½Ð¸Ð¸ Ð¿ÐµÑ€ÐºÐ¾Ð², Ð½Ð¾ ÐµÑÐ»Ð¸ Ð¿Ð¸ÑÐ°Ñ‚ÑŒ
+	// MaxHP ÐºÐ°Ð¶Ð´Ñ‹Ð¹ ÐºÐ°Ð´Ñ€, Ð´Ð²Ð¸Ð¶Ð¾Ðº ÐºÐ°Ð¶Ð´Ñ‹Ð¹ ÐºÐ°Ð´Ñ€ ÑÐ½Ð¾Ð²Ð° Ð½Ð°Ñ‡Ð¸ÑÐ»ÑÐµÑ‚ Ð±Ð¾Ð½ÑƒÑ - HP ÑƒÐ»ÐµÑ‚Ð°ÐµÑ‚.
+	// ÐŸÐ¾ÑÑ‚Ð¾Ð¼Ñƒ Ð¿Ð¸ÑˆÐµÐ¼ 0 Ð¸ Ð¿Ñ€Ð°Ð²Ð¸Ð¼ Ñ‚ÐµÐºÑƒÑ‰ÐµÐµ HP Ð¾Ð´Ð¸Ð½ Ñ€Ð°Ð· Ð½Ð° ÐºÐ°Ð¶Ð´Ð¾Ðµ Ð¸Ð·Ð¼ÐµÐ½ÐµÐ½Ð¸Ðµ.
+	{
+		int perkVamp = SendCommand( EXT_GETSKILL, heroId, RPGHERO_PERK_VAMPIRE );
+		if( LastPerkVamp[ nArmy ] < 0 )
+		{
+			LastPerkVamp[ nArmy ] = perkVamp;
+			// Ð’Ñ‹Ñ€Ð°Ð²Ð½Ð¸Ð²Ð°ÐµÐ¼ ÑÐºÐ¸Ð»Ð» MAXHP Ð¿Ñ€Ð¸ Ð¿ÐµÑ€Ð²Ð¾Ð¼ Ð¿Ð¾ÑÐ²Ð»ÐµÐ½Ð¸Ð¸ Ð³ÐµÑ€Ð¾Ñ:
+			// ÑÐ¾Ð·Ð´Ð°Ð½Ð¸Ðµ Ð¿ÐµÑ€ÑÐ¾Ð½Ð°Ð¶Ð° Ð¸ ÑÑ‚Ð°Ñ€Ñ‹Ðµ ÑÐ¾Ñ…Ñ€Ð°Ð½ÐµÐ½Ð¸Ñ, Ð³Ð´Ðµ Ð±Ð¾Ð½ÑƒÑ ÐµÑ‰Ñ‘ Ð½Ðµ Ð·Ð°Ð¿Ð¸ÑÐ°Ð½
+			SendCommandA( nArmy, EXT_SETSKILL, RPGHERO_MAXHP, VampireMaxHpBonus( perkVamp ) );
+		}
+		else
+		if( LastPerkVamp[ nArmy ] != perkVamp )
+		{
+			int health = SendCommand( EXT_GETSKILL, heroId, RPGHERO_HEALTH );
+			int strength = SendCommand( EXT_GETSKILL, heroId, RPGHERO_STRENGTH );
+			//枪械专家：生命/力量整体按 175/200 折算
+			if( SendCommand( EXT_GETSKILL, heroId, RPGHERO_PERK_HYPNOSIS ) > 0 )
+			{
+				health = health * 175 / 200;
+				strength = strength * 175 / 200;
+			}
+			int curHp = SendCommand( EXT_GETSKILL, heroId, RPGHERO__HP );
+			// Ð‘Ð¾Ð½ÑƒÑ Ð²Ð°Ð¼Ð¿Ð¸Ñ€Ð¸Ð·Ð¼Ð° Ñ…Ñ€Ð°Ð½Ð¸Ð¼ Ð¿Ñ€ÑÐ¼Ð¾ Ð² ÑÐºÐ¸Ð»Ð»Ðµ MAXHP: Ð´Ð²Ð¸Ð¶Ð¾Ðº ÑÐ²ÐµÑ€Ñ…Ñƒ
+			// Ð¿Ñ€Ð¸Ð±Ð°Ð²Ð»ÑÐµÑ‚ Ñ„Ð¾Ñ€Ð¼ÑƒÐ»Ñƒ Ð±Ð°Ð·Ñ‹ (2*health + strength/2), Ð¿Ð¾ÑÑ‚Ð¾Ð¼Ñƒ Ð² ÑÐºÐ¸Ð»Ð»Ðµ
+			// Ð»ÐµÐ¶Ð¸Ñ‚ Ð¢ÐžÐ›Ð¬ÐšÐž Ð±Ð¾Ð½ÑƒÑ Ð¿ÐµÑ€ÐºÐ°. ÐŸÐ¸ÑˆÐµÐ¼ Ð°Ð±ÑÐ¾Ð»ÑŽÑ‚Ð½Ð¾Ðµ Ð·Ð½Ð°Ñ‡ÐµÐ½Ð¸Ðµ, Ð½Ðµ Ð´ÐµÐ»ÑŒÑ‚Ñƒ.
+			int newBonus = VampireMaxHpBonus( perkVamp );
+			int oldBonus = VampireMaxHpBonus( LastPerkVamp[ nArmy ] );
+			SendCommandA( nArmy, EXT_SETSKILL, RPGHERO_MAXHP, newBonus );
+			int newMaxHp = 2 * health + strength / 2 + newBonus;
+			// Ð¡Ñ‡Ð¸Ñ‚Ð°ÐµÐ¼ Ð±Ð¾Ð½ÑƒÑ Ð´Ð¾ Ð¸ Ð¿Ð¾ÑÐ»Ðµ Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ð¾: Ð¿Ñ€Ð¸ Ð´ÐµÐ»ÐµÐ½Ð¸Ð¸ Ñ€Ð°Ð·Ð½Ð¸Ñ†Ñ‹ Ð½Ð° 2
+			// ÐºÐ°Ð¶Ð´Ñ‹Ð¹ ÑˆÐ°Ð³ +1 Ð¾Ñ‡ÐºÐ¾ Ð¾Ð±Ð½ÑƒÐ»ÑÐ»ÑÑ (1/2 = 0), Ð¸ HP Ð¾Ñ‚ÑÑ‚Ð°Ð²Ð°Ð»Ð¾ Ð¾Ñ‚ Ð¼Ð°ÐºÑÐ¸Ð¼ÑƒÐ¼Ð°
+			int hpDelta = newBonus - oldBonus;
+			int wantHp = curHp;
+			if( hpDelta > 0 )
+				wantHp = curHp + hpDelta;
+			if( wantHp > newMaxHp )
+				wantHp = newMaxHp;
+			if( wantHp < 0 )
+				wantHp = 0;
+			SendCommandA( nArmy, EXT_SETSKILL, RPGHERO__HP, wantHp );
+			LastPerkVamp[ nArmy ] = perkVamp;
+		}
+	}
+	// --- ÐºÐ¾Ð½ÐµÑ† Ð²Ð°Ð¼Ð¿Ð¸Ñ€Ð¸Ð·Ð¼Ð° ---
+
+//ÑÐ°Ð¼Ð¾Ð»ÐµÑ‡ÐµÐ½Ð¸?
+    int PerkVal = SendCommand( EXT_GETSKILL, heroId, RPGHERO_PERK_HEALING );
+    int iHp = SendCommand( EXT_GETSKILL, heroId, RPGHERO__HP );
+    //真实上限直接取 MAXHP 技能值（引擎已把 2*生命+力量/2 算进去，不能再叠加公式）
+    int MaxHp = SendCommand( EXT_GETSKILL, heroId, RPGHERO_MAXHP );
+	//
+	static int LastHealingTimes[MAX_PLAYER] = {	0, 0, 0, 0, 0, 0, 0, 0 };
+	static int LastHealHp[MAX_PLAYER] = { -1, -1, -1, -1, -1, -1, -1, -1 };
+	int nowHealTime = GetTime();
+	//è¡€é‡æœ‰ä»»ä½•å˜åŠ¨ï¼ˆå—ä¼¤/åƒè¯ç­‰ï¼‰å°±é‡ç½®å¹³é™è®¡æ—¶
+	if( LastHealHp[ nArmy ] < 0 )
+	{
+		LastHealHp[ nArmy ] = iHp;
+		giHealIdleStart = nowHealTime;
+	}
+	if( iHp != LastHealHp[ nArmy ] )
+	{
+		LastHealHp[ nArmy ] = iHp;
+		giHealIdleStart = nowHealTime;
+		LastHealingTimes[ nArmy ] = 0;
+	}
+    if(iHp >= MaxHp)
+    {
+    	LastHealingTimes[nArmy] = 0;
+    }
+    else
+    if( PerkVal >= AutoHealingPerkVals[ 0 ] )
+    {
+    	//å†·å´ï¼ˆå¹³é™æœŸï¼‰æœªæ»¡ï¼Œä¸å›žè¡€
+    	if( nowHealTime - giHealIdleStart < HealCoolMs( PerkVal ) )
+    	{
+    		LastHealingTimes[nArmy] = 0;
+    	}
+    	else
+    	{
+        	if( LastHealingTimes[nArmy] == 0 )
+        		LastHealingTimes[nArmy] = nowHealTime;
+        	//æŒ‰â€œå›žæ»¡æ•´æ¡è¡€æ‰€éœ€æ—¶é—´â€æ¢ç®—æˆæ¯ 1 ç‚¹ HP çš„é—´éš”
+        	int msPerHp = 1;
+        	if( MaxHp > 0 )
+        	{
+        		msPerHp = HealFullMs( PerkVal ) / MaxHp;
+        		if( msPerHp < 1 )
+        			msPerHp = 1;
+        	}
+			if( nowHealTime - LastHealingTimes[nArmy] >= msPerHp )
+        	{
+	            SendCommandA( nArmy, EXT_ADDSKILL, RPGHERO__HP, 1 );
+	            //Ñ‡Ñ‚Ð¾Ð±?Ð°Ð²Ñ‚Ð¾Ð»ÐµÑ‡ÐµÐ½Ð¸?Ð½Ðµ Ð·Ð°Ð²Ð¸ÑÐ¸Ð»Ð¾ Ð¾Ñ‚ fps-Ð¾Ð²:
+	            LastHealingTimes[nArmy] = LastHealingTimes[nArmy] + msPerHp;
+	            //è‡ªå·±çš„å›žè¡€ä¸ç®—â€œè¡€é‡å˜åŠ¨â€ï¼Œä¸å½±å“å¹³é™è®¡æ—¶
+	            LastHealHp[ nArmy ] = iHp + 1;
+        	}
+    	}
+    }
+
+	// --- è‡ªæ„ˆå¤©èµ‹ï¼šåŒ»ç–—é“å…·å›žè¡€é‡åŠ æˆ ---
+	//åŒ»ç–—åŒ…å›žè¡€ç”±å¼•æ“Žç›´æŽ¥å¤„ç†ï¼Œè„šæœ¬é‡Œæ²¡æœ‰â€œä½¿ç”¨ç‰©å“â€çš„å›žè°ƒï¼Œæ‰€ä»¥ç”¨
+	//åŒ»ç–—åŒ…æ•°é‡ï¼ˆå‡†å¿ƒ UI çš„ MED_NUMï¼Œå³ INV_ITEM_6ï¼‰å‡å°‘æ¥æ£€æµ‹ä½¿ç”¨ï¼Œ
+	//å†æŒ‰è¿™æ¬¡å®žé™…å›žå¤çš„è¡€é‡è¡¥ä¸ŠåŠ æˆã€‚
+	{
+		static int LastMedkitCnt[ MAX_PLAYER ] = { -1, -1, -1, -1, -1, -1, -1, -1 };
+		static int PrevMedkitHp[ MAX_PLAYER ] = { -1, -1, -1, -1, -1, -1, -1, -1 };
+		static int MedkitPendTime[ MAX_PLAYER ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+		static int MedkitBaseHp[ MAX_PLAYER ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+		static int MedkitAutoUseTime[ MAX_PLAYER ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+		//
+		int medkitCnt = SendCommandA( nArmy, EXT_GETITEMNUM, INV_ITEM_6, 1 );
+		int medkitPct = MedkitBonusPct( PerkVal );
+		int hpNow = SendCommand( EXT_GETSKILL, heroId, RPGHERO__HP );
+		//
+		if( LastMedkitCnt[ nArmy ] < 0 )
+			LastMedkitCnt[ nArmy ] = medkitCnt;
+		else
+		{
+			if( medkitCnt < LastMedkitCnt[ nArmy ] )
+				Log( "MedkitEngine army=" + itoa( nArmy ) + " hp=" + itoa( hpNow ) + " max=" + itoa( SendCommand( EXT_GETSKILL, heroId, RPGHERO_MAXHP ) ) + " cnt=" + itoa( medkitCnt ) );
+			if( medkitCnt < LastMedkitCnt[ nArmy ] && medkitPct > 0 )
+			{
+				//ä½¿ç”¨å‰ä¸€å¸§çš„è¡€é‡ä½œä¸ºåŸºå‡†ï¼ˆå¼•æ“Žå¯èƒ½å·²ç»åœ¨æœ¬å¸§å›žè¡€ï¼‰
+				MedkitBaseHp[ nArmy ] = hpNow;
+				if( PrevMedkitHp[ nArmy ] >= 0 && hpNow > PrevMedkitHp[ nArmy ] )
+					MedkitBaseHp[ nArmy ] = PrevMedkitHp[ nArmy ];
+				MedkitPendTime[ nArmy ] = nowHealTime;
+			}
+			LastMedkitCnt[ nArmy ] = medkitCnt;
+		}
+		//
+		if( MedkitPendTime[ nArmy ] > 0 )
+		{
+			int gained = hpNow - MedkitBaseHp[ nArmy ];
+			if( gained > 0 )
+			{
+				int bonus = gained * medkitPct / 100;
+				if( bonus > 0 )
+					SendCommandA( nArmy, EXT_ADDSKILL, RPGHERO__HP, bonus );
+				MedkitPendTime[ nArmy ] = 0;
+			}
+			else
+			if( nowHealTime - MedkitPendTime[ nArmy ] > 500 )
+				MedkitPendTime[ nArmy ] = 0;
+		}
+		//
+		PrevMedkitHp[ nArmy ] = hpNow;
+		//
+		//非嗜血屠夫：引擎血线已下调到 30（留给嗜血屠夫），这里补回原本 50 的自动用包
+		if( SendCommand( EXT_GETSKILL, heroId, RPGHERO_PERK_VAMPIRE ) <= 0 )
+		{
+			//真实上限直接取 MAXHP 技能值（引擎已把 2*生命+力量/2 算进去，不能再叠加公式）
+			int mtMaxHp = SendCommand( EXT_GETSKILL, heroId, RPGHERO_MAXHP );
+			//驾驶载具时不自动用包（此时 Flagman 是载具而不是角色）
+			if( IsCharacter( Flagman( nArmy ) ) && medkitCnt > 0 && hpNow > 0 && mtMaxHp > 0 && hpNow * 100 < mtMaxHp * MEDKIT_AUTOUSE_HP_PCT_OTHER )
+			{
+				if( MedkitAutoUseTime[ nArmy ] == 0 )
+					MedkitAutoUseTime[ nArmy ] = nowHealTime;
+				else
+				if( nowHealTime - MedkitAutoUseTime[ nArmy ] >= MEDKIT_AUTOUSE_DELAY )
+				{
+					int mtId = SendCommandA( nArmy, EXT_GETITEMID, INV_ITEM_6 );
+					int mtAdd = 0;
+					bool mtMega = false;
+					if( mtId == SendCommandC( EXT_GetIdByName, "Equip_medikit_small" ) )
+						mtAdd = 30;
+					else
+					if( mtId == SendCommandC( EXT_GetIdByName, "Equip_medikit_big" ) )
+						mtAdd = 120;
+					else
+					if( mtId == SendCommandC( EXT_GetIdByName, "Equip_medikit_mega" ) )
+					{
+						mtAdd = 300;
+						mtMega = true;
+					}
+					MedkitAutoUseTime[ nArmy ] = 0;
+					Log( "MedkitAuto army=" + itoa( nArmy ) + " hp=" + itoa( hpNow ) + " max=" + itoa( mtMaxHp ) + " id=" + itoa( mtId ) + " add=" + itoa( mtAdd ) );
+					if( mtAdd > 0 )
+					{
+						int healAdd = mtAdd * ( 100 + medkitPct ) / 100;
+						int hpGoal = hpNow + healAdd;
+						if( !mtMega && hpGoal > mtMaxHp )
+							hpGoal = mtMaxHp;
+						SendCommandA( nArmy, EXT_REMOVEITEMIFHAS, ITM_MEDKIT );
+						if( hpGoal > hpNow )
+							SendCommandA( nArmy, EXT_ADDSKILL, RPGHERO__HP, hpGoal - hpNow );
+						//本次由脚本用包，直接按“已减 1”记数，避免下一帧被当成引擎用包再叠一次自愈加成
+						LastMedkitCnt[ nArmy ] = medkitCnt - 1;
+						MedkitPendTime[ nArmy ] = 0;
+						PrevMedkitHp[ nArmy ] = hpGoal;
+					}
+				}
+			}
+			else
+				MedkitAutoUseTime[ nArmy ] = 0;
+		}
+	}
+
+//
+	//催眠专家机制已删除（天赋35改为枪械大师），不再调用HypnosisTact
+
+//Ñ…Ð¾Ñ€Ð¾ÑˆÐµ?Ð²Ð¸Ð´ÐµÐ½Ð¸??Ñ‚ÐµÐ¼Ð½Ð¾Ñ‚?
+
+    //鹰眼洞察：进入任意 1385 红色箭头 1000 范围内立即爆发一次（5 秒 / 10 次闪烁），随后进入冷却；
+    //离开范围时若在冷却中立即重置冷却，若在爆发中则等爆发播完
+    //冷却曲线：1->30s, 50->20s, 100->10s, 200->5s
+    PerkVal = SendCommand( EXT_GETSKILL, heroId, RPGHERO_PERK_SECRETSVISION );
+    if( PerkVal >= SecretsVisionPerkVals[ 0 ] || StartBlinkTime)
+    {
+        int nowSV = GetTime();
+        int coolMs = EagleCoolMs( PerkVal );
+        int bNearArrow = EagleNearArrow( nArmy );
+
+        if( giEagleBurstCount > 0 )
+        {
+            //爆发中：第 10 次闪烁结束后进入冷却（每 0.5 秒一次，总时长 5 秒）
+            if( giEagleBurstCount < 10 )
+            {
+                if( nowSV - giEagleLastBlink >= 500 )
+                {
+                    BlinkSecretObjects();
+                    giEagleLastBlink = nowSV;
+                    giEagleBurstCount++;
+                }
+            }
+            else
+            {
+                giEagleCoolStart = nowSV;
+                giEagleBurstCount = 0;
+            }
+        }
+        else if( bNearArrow )
+        {
+            //在范围内：刚进入立即爆发（清掉旧冷却），否则等冷却结束再爆发
+            if( !giEagleInRange || giEagleCoolStart == 0 || nowSV - giEagleCoolStart >= coolMs )
+            {
+                if( !giEagleInRange )
+                    giEagleCoolStart = 0;
+                BlinkSecretObjects();
+                giEagleBurstStart = nowSV;
+                giEagleLastBlink = nowSV;
+                giEagleBurstCount = 1;
+            }
+        }
+        else
+        {
+            //不在范围内且不在爆发中：立即重置冷却
+            giEagleCoolStart = 0;
+        }
+        giEagleInRange = bNearArrow;
+        BlinkTact();
+    }
+
+	//implant intelligence gate (health / speed / damage -50%)
+	ImplantLimitTact( nArmy );
+	EduMarkTact( nArmy );	//经验大师：学识印记
+}
+
+//
+//命中敌人后给它打标记，被标记的目标额外承受伤害，数值随经验大师点数提升
+//50 点：3 秒 / +5% / 5 个；100 点：4 秒 / +10% / 10 个
+//150 点：5 秒 / +15% / 15 个；200 点：6 秒 / +20% / 20 个
+#define EDU_MARK_SLOTS			12		//标记槽位容量（200 点上限）
+#define EDU_MARK_SCAN_MS		100		//扫描间隔
+#define EDU_MARK_RADIUS			3000	//扫描半径
+#define EDU_MARK_AIM_RADIUS		150		//准心标记半径
+#define EDU_MARK_TINT_R			60		//标记颜色偏移：紫色
+#define EDU_MARK_TINT_G			-170
+#define EDU_MARK_TINT_B			140
+
+static int giEduMarkMax = 0;	//当前生效的标记个数（随经验大师点数）
+static int giEduMarkDur = 0;	//当前标记持续毫秒
+static int giEduMarkPct = 0;	//当前额外伤害百分比
+static int giEduMarkUnit[ EDU_MARK_SLOTS ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giEduMarkHp[ EDU_MARK_SLOTS ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giEduMarkTime[ EDU_MARK_SLOTS ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giEduMarkSeen[ EDU_MARK_SLOTS ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giEduMarkGr[ EDU_MARK_SLOTS ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };	//标记前的原始颜色（用于还原）
+static int giEduMarkGg[ EDU_MARK_SLOTS ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giEduMarkGb[ EDU_MARK_SLOTS ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giEduMarkTinted[ EDU_MARK_SLOTS ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giEduMarkPrev[ MAX_PLAYER ] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giEduMarkX[ EDU_MARK_SLOTS ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };	//最后一次在活时的位置（用于还原尸体颜色）
+static int giEduMarkY[ EDU_MARK_SLOTS ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int giEduMarkZ[ EDU_MARK_SLOTS ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+EduMarkClear( int slot );
+
+EduMarkFind( int unit )
+{
+	int i;
+	for( i = 0; i < giEduMarkMax; i++ )
+	{
+		if( giEduMarkUnit[ i ] == unit )
+			return i;
+	}
+	return -1;
+}
+
+EduMarkAlloc( int now )
+{
+	int i;
+	int best = -1;
+	int bestTime = 0;
+	for( i = 0; i < giEduMarkMax; i++ )
+	{
+		if( giEduMarkUnit[ i ] == 0 )
+			return i;
+	}
+	//没有空位：优先回收已失效的标记，否则回收最旧的
+	for( i = 0; i < giEduMarkMax; i++ )
+	{
+		if( giEduMarkTime[ i ] > 0 && now - giEduMarkTime[ i ] > giEduMarkDur )
+		{
+			//回收前先还原该单位的颜色，避免旧紫色残留
+			EduMarkClear( i );
+			return i;
+		}
+	}
+	for( i = 0; i < giEduMarkMax; i++ )
+	{
+		if( best < 0 || giEduMarkTime[ i ] < bestTime )
+		{
+			best = i;
+			bestTime = giEduMarkTime[ i ];
+		}
+	}
+	if( best >= 0 )
+		EduMarkClear( best );	//回收最旧槽位前先还原颜色
+	return best;
+}
+
+EduMarkClear( int slot )
+{
+	//还原被标记单位的颜色
+	if( giEduMarkUnit[ slot ] && giEduMarkTinted[ slot ] )
+		Action( giEduMarkUnit[ slot ], ACT_SET_GAMMA, GammaEncodeToDword( giEduMarkGr[ slot ], giEduMarkGg[ slot ], giEduMarkGb[ slot ] ) );
+	giEduMarkTinted[ slot ] = 0;
+	giEduMarkUnit[ slot ] = 0;
+	giEduMarkHp[ slot ] = 0;
+	giEduMarkTime[ slot ] = 0;
+	giEduMarkSeen[ slot ] = 0;
+}
+
+EduMarkClearAll()
+{
+	int i;
+	for( i = 0; i < EDU_MARK_SLOTS; i++ )
+		EduMarkClear( i );
+}
+
+//敌人死亡瞬间被 monsters.lgc 调用：
+//尸体继承的是死亡瞬间的颜色，所以必须在这一帧就把染色改回去。
+EduMarkOnDeath( int unit )
+{
+	int i;
+	if( !unit )
+		return;
+	for( i = 0; i < EDU_MARK_SLOTS; i++ )
+	{
+		if( giEduMarkUnit[ i ] == unit )
+		{
+			if( giEduMarkTinted[ i ] )
+			{
+				Action( unit, ACT_SET_GAMMA, GammaEncodeToDword( giEduMarkGr[ i ], giEduMarkGg[ i ], giEduMarkGb[ i ] ) );
+				Log( "EduMarkDeath unit=" + itoa( unit ) );
+			}
+			EduMarkClear( i );
+		}
+	}
+}
+//---------------------------------------------------------------------------
+//勾子：敌人真正承受伤害时调用 -> 命中即标记（不靠采样）
+EduMarkOnHit( int iUnit, int iBeatingUnit, int iDamage )
+{
+	if( giEduMarkMax <= 0 )
+		return;
+	//只认玩家阵营（0）造成的伤害：友军/NPC(阵营3)与敌方的命中都不标记
+	//实测：NPC 子弹 army=3、killer=0，killer 不可靠，只能按攻击单位的阵营判断
+	int atkArmy = Action( iBeatingUnit, ACT_GET_ARMY );
+	if( atkArmy != 0 )
+		return;
+	int hp = Action( iUnit, ACT_GET_HP );
+	if( hp <= 0 )
+		return;
+	int now = GetTime();
+	int slot = EduMarkFind( iUnit );
+	if( slot >= 0 && giEduMarkTime[ slot ] > 0 )
+	{
+		int dt = now - giEduMarkTime[ slot ];
+		if( dt >= 0 && dt <= giEduMarkDur && giEduMarkPct > 0 && iDamage > 0 )
+		{
+			int bonus = iDamage * giEduMarkPct / 100;
+			if( bonus > 0 )
+			{
+				int nhp = hp - bonus;
+				if( nhp < 1 )
+					nhp = 1;	//不直接打成 0，交给正常死亡流程
+				Action( iUnit, ACT_SET_HP, nhp );
+				Log( "EduMark unit=" + itoa( iUnit ) + " dmg=" + itoa( iDamage ) + " bonus=" + itoa( bonus ) );
+			}
+		}
+	}
+	if( slot < 0 )
+	{
+		slot = EduMarkAlloc( now );
+		if( slot < 0 )
+			return;
+		giEduMarkUnit[ slot ] = iUnit;
+		giEduMarkTinted[ slot ] = 0;
+	}
+	if( giEduMarkTime[ slot ] == 0 )
+		Log( "EduMarkSet unit=" + itoa( iUnit ) + " beater=" + itoa( iBeatingUnit ) + " vid=" + itoa( GetVid( iBeatingUnit ) ) + " army=" + itoa( atkArmy ) );
+	giEduMarkTime[ slot ] = now;
+	giEduMarkHp[ slot ] = hp;
+}
+EduMarkTact( int nArmy )
+{
+	int heroId = HeroID[ nArmy ];
+	if( !heroId )
+		return;
+	//只有选了经验大师才生效；数值随点数变化
+	int perk = SendCommand( EXT_GETSKILL, heroId, RPGHERO_PERK_EDUCATION );
+	giEduMarkMax = perk * 3 / 50;	//50 点 3 个，100 点 6 个，150 点 9 个，200 点 12 个
+	if( giEduMarkMax > EDU_MARK_SLOTS )
+		giEduMarkMax = EDU_MARK_SLOTS;
+	giEduMarkDur = 2000 + perk * 20;	//50 点 3 秒，100 点 4 秒，150 点 5 秒，200 点 6 秒
+	giEduMarkPct = perk / 10;		//50 点 +5%，100 点 +10%，150 点 +15%，200 点 +20%
+	if( giEduMarkMax <= 0 )
+	{
+		EduMarkClearAll();	//点数不足 50：清掉已有标记并还原颜色
+		return;
+	}
+	int j;
+	for( j = giEduMarkMax; j < EDU_MARK_SLOTS; j++ )
+		EduMarkClear( j );	//点数下降时释放超出上限的槽位
+	int now = GetTime();
+	int i;
+	//可见标记：被标记期间单位染成紫色，到期后还原原色
+	for( i = 0; i < giEduMarkMax; i++ )
+	{
+		if( giEduMarkUnit[ i ] )
+		{
+			//单位已死亡：立刻还原尸体颜色并释放槽位（避免紫色尸体）
+			if( Action( giEduMarkUnit[ i ], ACT_GET_HP ) <= 0 )
+			{
+				EduMarkClear( i );
+			}
+			else
+			{
+			giEduMarkX[ i ] = GetX( giEduMarkUnit[ i ] );
+			giEduMarkY[ i ] = GetY( giEduMarkUnit[ i ] );
+			giEduMarkZ[ i ] = GetZ( giEduMarkUnit[ i ] );
+			int bMarked = ( giEduMarkTime[ i ] > 0 && now - giEduMarkTime[ i ] <= giEduMarkDur );
+			if( bMarked )
+			{
+				if( !giEduMarkTinted[ i ] )
+				{
+					giEduMarkGr[ i ] = Action( giEduMarkUnit[ i ], ACT_GET_GAMMA, 1 );
+					giEduMarkGg[ i ] = Action( giEduMarkUnit[ i ], ACT_GET_GAMMA, 2 );
+					giEduMarkGb[ i ] = Action( giEduMarkUnit[ i ], ACT_GET_GAMMA, 3 );
+					Log( "EduMarkTint unit=" + itoa( giEduMarkUnit[ i ] ) + " g=" + itoa( giEduMarkGr[ i ] ) + "," + itoa( giEduMarkGg[ i ] ) + "," + itoa( giEduMarkGb[ i ] ) );
+					giEduMarkTinted[ i ] = 1;
+				}
+				//每次扫描都重新写入紫色，防止引擎/其它脚本把染色覆盖掉导致“标记了却不紫”
+				Action( giEduMarkUnit[ i ], ACT_SET_GAMMA, GammaEncodeToDword( giEduMarkGr[ i ] + EDU_MARK_TINT_R, giEduMarkGg[ i ] + EDU_MARK_TINT_G, giEduMarkGb[ i ] + EDU_MARK_TINT_B ) );
+			}
+			else
+			if( !bMarked && ( giEduMarkTinted[ i ] || giEduMarkTime[ i ] > 0 ) )
+			{
+				//到期：无论染色标记是否置位都还原一次原色，并清掉标记时间
+				//（避免引擎复位后残留紫色，也避免同一槽位被回收后带着旧紫色）
+				Action( giEduMarkUnit[ i ], ACT_SET_GAMMA, GammaEncodeToDword( giEduMarkGr[ i ], giEduMarkGg[ i ], giEduMarkGb[ i ] ) );
+				giEduMarkTinted[ i ] = 0;
+				giEduMarkTime[ i ] = 0;
+				Log( "EduMarkUnmark unit=" + itoa( giEduMarkUnit[ i ] ) );
+			}
+			}
+		}
+	}
+}
+
+//---------------------------------------------------------------------------
+//隐藏点标记：1385 与 432/433 平时半透明常显，靠近时 0 -> 50% 透明度渐亮渐暗
+static int SecretArrowVid[] = { 1385, 432, 433 };
+
+SetGammaForArrowVids( int iVal )
+{
+    int i;
+    for( i = 0; i < sizeof( SecretArrowVid ) / 4; i++ )
+        SetVidData( SecretArrowVid[ i ], VID_GAMMA + 0, iVal );
+}
+
+//---------------------------------------------------------------------------
+//ìèãíóò?âñåì?ñåêðåòíûìè îáúåêòàì?
+BlinkSecretObjects()
+{
+    if( !StartBlinkTime )
+        StartBlinkTime = GetTime();
+}
+
+
+//---------------------------------------------------------------------------
+//óñòàíîâèòü ãàìì?âñåì ñåêðåòíû?âèäà?
+SetGammaForSecretVids( int iGamma )
+{
+    int i;
+    for( i = 0; i < sizeof( SecretsVid ) / 4; i++ )
+    {
+    	//blink 2-nd army
+        SetVidData( SecretsVid[ i ], VID_GAMMA + 2, iGamma );
+    }
+}
+
+
+//---------------------------------------------------------------------------
+InitGammaForSecretVids()
+{
+    SetGammaForSecretVids( DEFAULT_GAMMA_FOR_SECRET_VIDS );
+    SetGammaForArrowVids( 0x7F << 24 );
+}
+
+
+//---------------------------------------------------------------------------
+//ïðîöåäóð?ìèãàíèÿ îáúåêòîâ
+BlinkTact()
+{
+    if( StartBlinkTime )
+    {
+        int DeltaTime;
+        DeltaTime = GetTime()-StartBlinkTime;
+        //Log2("DeltaTime - " + itoa(DeltaTime));
+
+        if( DeltaTime < BLINK_TIME_1 )
+        {
+        	int time = DeltaTime * 255 / BLINK_TIME_1;
+            SetGammaForSecretVids( CountGamma(0, BLINK_GAMMA_FOR_SECRET_VIDS, time) );
+			SetGammaForArrowVids( CountAlpha(0, 0x7F, 255-time) << 24 );
+		}
+        else
+        if( DeltaTime < BLINK_TIME_1 + BLINK_TIME_2 )
+        {
+            DeltaTime -= BLINK_TIME_1;
+        	int time = DeltaTime * 255 / BLINK_TIME_2;
+            SetGammaForSecretVids( CountGamma(BLINK_GAMMA_FOR_SECRET_VIDS, 0, time) );
+            SetGammaForArrowVids( CountAlpha(0x7F, 0, 255-time) << 24 );
+        }
+        else
+        {
+            StartBlinkTime = 0;
+            SetGammaForSecretVids( DEFAULT_GAMMA_FOR_SECRET_VIDS );
+            SetGammaForArrowVids( 0x7F << 24 );
+        }
+    }
+}
+
+
+//---------------------------------------------------------------------------
+//âûçûâàåò? íà ïîëó÷åíè?ëþáîãî îïûò?
+//âîçâðàùàåò ïðèáàâêó ?îïûò?
+OnGetExperience( int iHeroId, int iExp )
+{
+	//LogToConsole( "Exp added: " + itoa( iExp ) );
+	//
+	//âë?íè?ïåðê?îáó÷åíèå
+    int PerkVal = SendCommand( EXT_GETSKILL, iHeroId, RPGHERO_PERK_EDUCATION );
+    //ïð?MAXIMUM_PERK_VALUE óâåëè÷èâàå?íà EDUCATION_ADD_EXP%
+    //survival instinct (education): exp multiplier curve
+    int AddToExp = iExp * ( EduExpPct( PerkVal ) - 100 ) / 100;
+
+    //âë?íè?ñêèëëà èíòåëëåê?
+    int PerkVal2 = SendCommand( EXT_GETSKILL, iHeroId, RPGHERO_INTELLIGENCE );
+    //ïð?200(MAXIMUM_PERK_VALUE) óâåëè÷èâàå??2 ðàçà
+    AddToExp += iExp * PerkVal2 * INTELLIGENCE_ADD_EXP / MAXIMUM_PERK_VALUE / 100;
+
+    //经验大师 G 技能：激活后 5 分钟内按基础经验额外 +25%（与天赋、智力同为加法叠加）
+    if( giEduBuffStart > 0 && GetTime() - giEduBuffStart < 300000 )
+    {
+        int buffAdd = iExp * 25 / 100;
+        AddToExp += buffAdd;
+    }
+
+    //if( AddToExp )
+    //	LogToConsole( "OnGetExperience: Experience added with education  " + itoa( AddToExp ) );
+
+    //çàòû÷ê?zm2005Oct16
+    if(AddToExp < 0)
+    {
+    	//AddToExp = 0;çàòû÷ê?åñòü ??êîäå
+    	Log2("Error!!! AddToExp < 0. "+itoa(PerkVal)+"-"+itoa(PerkVal2)+"-"+itoa(iExp));
+    }
+    return AddToExp;
+}
+
+
+//---------------------------------------------------------------------------
+//âûçûâàåò? íà ïîëó÷åíè?ëþáû?äåíå?(êðîì?ïðîäàæ??ìàãàçèíå).
+//âîçâðàùàåò ïðèáàâêó ?äåíüãà?
+OnGetMoney( int iHeroId, int iMoney )
+{
+    //economist perk no longer boosts picked money, it discounts shop prices instead (see util_shop.lgc)
+    int AddMoney = 0;
+    //eagle eye money bonus
+    int EaglePerk = SendCommand( EXT_GETSKILL, iHeroId, RPGHERO_PERK_SECRETSVISION );
+    AddMoney += iMoney * EagleBonusPct( EaglePerk ) / 100;
+	
+	// Íóæí?ìå?òü çíà÷åí? äðîïîâ äëÿ âûæèâàíèÿ. Ôîðìóë? Ïîäîáðàííàÿ ñóìì?* íà óðîâåí?ïðîêà÷êè ïåðê?* 400% / 200 / 100
+    //if( AddMoney )
+    //	LogToConsole( "OnGetMoney: Money added   - " + itoa( AddMoney ) );
+    return AddMoney;
+}
+
+
+//---------------------------------------------------------------------------
+//âûçûâàåò? íà óáèéñòâå ëþáîãî âðàã?(äëÿ âàìïèðèçìà ?äîáàâëåíèå î÷êî?îïûò?.
+//âîçâðàùàåò ïðèáàâêó ?ñîáñòâåííîìó hp.
+OnEnemyKill( int nArmy, int iEnemyHp )
+{
+	if( !iEnemyHp )
+		return;
+
+#ifdef NET_GAME_RUN
+	return;
+#endif
+
+    int ExpToAdd = iEnemyHp * giScoresCoeff;
+    SendCommandA( nArmy, EXT_ADDSKILL, RPGHERO_EXP, ExpToAdd );
+    if(giCurWpnIndex != -1)
+    {
+		gWpnScore[giCurWpnIndex] += ExpToAdd;
+		gWpnMonst[giCurWpnIndex]++;
+    }
+
+    //嗜血屠夫：击杀回血
+    int PerkVal = SendCommand( EXT_GETSKILL, HeroID[ nArmy ], RPGHERO_PERK_VAMPIRE );
+	//吸血冷却：只有真正回血才启动（满血/临时血量时加血无效，不空跑CD）
+	int nowVamp = GetTime();
+	int vampElapsed = nowVamp - giVampireCoolStart;
+	if( PerkVal > 0 && giVampireCoolStart > 0 && vampElapsed >= 0 && vampElapsed < VampireCoolMs( PerkVal ) )
+		return;
+
+	int HpToAdd = VampireHealPct( PerkVal );
+	if( HpToAdd > 0 )
+	{
+		int iHp = SendCommand( EXT_GETSKILL, HeroID[ nArmy ], RPGHERO__HP );
+		int mtMaxHp = SendCommand( EXT_GETSKILL, HeroID[ nArmy ], RPGHERO_MAXHP );
+		if( iHp + HpToAdd > mtMaxHp )
+			HpToAdd = mtMaxHp - iHp;
+		if( HpToAdd > 0 )
+		{
+			SendCommandA( nArmy, EXT_ADDSKILL, RPGHERO__HP, HpToAdd );
+			int afterHp = SendCommand( EXT_GETSKILL, HeroID[ nArmy ], RPGHERO__HP );
+			if( afterHp > iHp )
+				giVampireCoolStart = nowVamp;
+			Log( "VampHeal army=" + itoa( nArmy ) + " hp=" + itoa( iHp ) + " max=" + itoa( mtMaxHp ) + " add=" + itoa( HpToAdd ) + " after=" + itoa( afterHp ) );
+		}
+	}
+}

@@ -1,0 +1,1302 @@
+#define COMMON_DEFS_H aaa
+
+//---------------------------------------------------------------------------
+#define false               0
+#define true                1
+//---------------------------------------------------------------------------
+#define bool                int
+
+#define MAX_VID_NUM         4096
+
+//максимальная длина имени профиля
+#define PLAYER_NAME_MAX_LEN     15
+
+//------------------------------------------------------------------------------------------
+abs(int a)
+{
+  if( a < 0 )
+    return -a;
+  return a;
+}
+
+//------------------------------------------------------------------------------------------
+sgn(int a)
+{
+  if( a < 0 )
+    return -1;
+  return 1;
+}
+
+//------------------------------------------------------------------------------------------
+
+#ifndef I_SENDCOMMANDCONST_H
+    #include "gamedata\scripts\const\iSendCommandConst.h"
+#endif
+
+#ifndef I_RPGBASEOBJECTCONST_H
+    #include "gamedata\scripts\const\iRPGBaseObjectConst.h"
+#endif
+
+#include "gamedata\scripts\const\const.lgc"
+
+#ifndef COMMON_DEFS_CALLS_H
+    #include "gamedata\scripts\common\common_defs_calls.lgc"
+#endif
+
+//---------------------------------------------------------------------------
+//константы для NetSend/NetReceive
+#define NS_CHEATWIN					14
+#define NS_SURV_WPN					15
+#define NS_PDASSIGNSKILLS			16
+#define NS_PDREMOVESKILLINCREASE	17
+#define NS_PDADDSKILL				18
+#define NS_SETINVULN				19
+
+
+//---------------------------------------------------------------------------
+#define ASPECT_RATIO_NUMERATOR      4096
+#define ASPECT_RATIO_DENOMINATOR    5793
+
+//---------------------------------------------------------------------------
+#define MAP_TYPE_UNKNOWN            0
+#define MAP_TYPE_MAINMENU           1
+#define MAP_TYPE_PLAYERMENU         2
+#define MAP_TYPE_SHOP               3
+#define MAP_TYPE_LEVELSHOP          4
+#define MAP_TYPE_LEVEL              5
+#define MAP_TYPE_BRIEFING           6
+#define MAP_TYPE_PERKSELECT         7
+
+
+//---------------------------------------------------------------------------
+#define INV_MAIN                        0
+#define INV_WEAPON_HAND                 1
+#define INV_WEAPON_1                    2
+#define INV_WEAPON_2                    3
+#define INV_WEAPON_3                    4
+#define INV_WEAPON_4                    5
+#define INV_WEAPON_5                    6
+#define INV_ITEM_3                      7
+#define INV_ITEM_4                      8
+#define INV_ITEM_5                      9
+#define INV_ITEM_6                      10
+#define INV_ARMOR                       11
+#define INV_IMPL1                       12
+#define INV_IMPL2                       13
+#define INV_IMPL3                       14
+#define INV_OBJECTS1                    15
+#define INV_OBJECTS2                    16
+#define INV_OBJECTS3                    17
+#define INV_OBJECTS4                    18
+//list of non-hero inventories
+#define INV_GRND                        19
+#define INV_SHOP                        20
+#define INV_AMMOSHOP                    21
+//
+#define INV_CNT                         22
+
+
+//------------------------------------------------------------------------------------------
+#define GAME_NORMAL           0
+#define GAME_WIN              1
+#define GAME_PLAYER_DEAD      2
+#define GAME_LOOSE            3
+#define GAME_MISSION_FAILED   4
+#define GAME_STATISTICS       5
+#define GAME_PREWIN           6
+
+
+//---------------------------------------------------------------------------
+//current level number
+//zmNEW2006Feb09. теперь LevelNumber и SurvLevNum, а также их "образы" в реестре - всего лишь
+//рабочая информация - номер текущего уровня.
+//номер уровня, до которого дошел игрок, теперь буду хранить отдельно, т.к. из-за F3 сбивается,
+//да и других проблем много
+//static int LevelNumber = 0;
+//static int SurvLevNum = 0;
+static int giCurLevCmpgn = 0;       //номер теущего уровня в campaign
+static int giCurLevSurv = 0;        //номер теущего уровня в survive
+//
+static int giCurLevCmpgnReal = 0;       //номер теущего уровня в campaign при загрузке карты
+static int giCurLevSurvReal = 0;        //номер теущего уровня в survive при загрузке карты
+//
+static int giScoresCoeff = 1;
+//
+static bool gbNetLegalLoad = false;
+//
+//установленная в игре в данный момент гамма
+static int CurrentGamma = 0;
+//
+static int giMapType = MAP_TYPE_UNKNOWN;
+static string gsCampaignName = "";
+static bool gbSurviveMode = false;
+
+static int giPrevMapType = MAP_TYPE_UNKNOWN;
+static string gsPrevCampaignName = "";
+
+//time of the beginning of video effect (fading)
+static int StartEffectTime = 0;
+
+//quests must redraw on next tact (for redraw after MenuRelease() )
+static bool g_bQuestsMustRedraw = false;
+
+//текущее состояние информационной игровой панели (вкл/выкл)
+static int StateBar = 0;
+//текущее состояние независимо от того, показана ли statebar реально
+//(она может быть скрыта из-за показа статистики или HelpScreen'а).
+static int UserStateBar = 0;
+
+//текущее кол-во игроков в сети
+static int NetPlCnt = 0;
+//список текущих сетевых игроков
+static int NetPlArmy[MAX_PLAYER] = {0, 0, 0, 0, 0, 0, 0, 0};
+//изначальное кол-во игроков в сети
+static int NetPlCntOrg = 0;
+//изначальный список сетевых игроков
+static int NetPlArmyOrg[MAX_PLAYER];
+//army of the current player
+static int giCurArmy = -1;
+//изначальная армия игрока на даноой машине
+static int giCurArmyOrg = -1;
+//
+static int NoFrags[MAX_PLAYER] = {0, 0, 0, 0, 0, 0, 0, 0};// игроком данной армии убито врагов
+static int NoDeaths[MAX_PLAYER] = {0, 0, 0, 0, 0, 0, 0, 0};// игрок данной армии умирал
+//последнее время, когда герой данной армии был замечен живым
+static int LastTimeWasAlive[MAX_PLAYER] = {0, 0, 0, 0, 0, 0, 0, 0};
+static string NetPlayersNames[MAX_PLAYER] = {"", "", "", "", "", "", "", ""};
+//准心UI：当前武器弹药条跟踪（开火时该条下降）
+static int giAimAmmoBarIdx[MAX_PLAYER] = {0, 0, 0, 0, 0, 0, 0, 0};
+static int giAimAmmoBarInit[MAX_PLAYER] = {0, 0, 0, 0, 0, 0, 0, 0};
+static int giAimAmmoBarLast0[MAX_PLAYER] = {0, 0, 0, 0, 0, 0, 0, 0};
+static int giAimAmmoBarLast1[MAX_PLAYER] = {0, 0, 0, 0, 0, 0, 0, 0};
+static int giAimAmmoBarLast2[MAX_PLAYER] = {0, 0, 0, 0, 0, 0, 0, 0};
+static int giAimAmmoBarLast3[MAX_PLAYER] = {0, 0, 0, 0, 0, 0, 0, 0};
+static int giAimAmmoBarLast4[MAX_PLAYER] = {0, 0, 0, 0, 0, 0, 0, 0};
+//各弹药条对应的弹药上限（0=未知），用于换武器后立即定位当前武器的弹药条
+static int giAimAmmoCap0[MAX_PLAYER] = {0, 0, 0, 0, 0, 0, 0, 0};
+static int giAimAmmoCap1[MAX_PLAYER] = {0, 0, 0, 0, 0, 0, 0, 0};
+static int giAimAmmoCap2[MAX_PLAYER] = {0, 0, 0, 0, 0, 0, 0, 0};
+static int giAimAmmoCap3[MAX_PLAYER] = {0, 0, 0, 0, 0, 0, 0, 0};
+static int giAimAmmoCap4[MAX_PLAYER] = {0, 0, 0, 0, 0, 0, 0, 0};
+
+//理财高手武器伤害加成：引擎英雄伤害系数（难度决定，默认100）与最后一次写入值
+static int giHeroDamCoeffBase = 100;
+static int giHeroDamCoeffApplied = -1;
+
+static int GameState = GAME_NORMAL;// см. #define GAME_XXX
+
+static int StartGameTime = 0;       //время начала игры
+static int iGameTime = 0;           //время от начала игры
+static int iGameTimeSec = 0;        //время от начала игры в сеундах
+
+
+//---------------------------------------------------------------------------
+//unique variables for every player
+
+//hero is dirty in current tact
+static int Hero_IsDirty[ MAX_PLAYER ];
+//кто-то из скрипта установил герою dirty-состояние
+static int Hero_IsDirtyScript[ MAX_PLAYER ];
+//
+static int CurFlashEnergy[ MAX_PLAYER ];          //from 0 to 100000 ( 100000 - 100% )
+
+//current heroe's weapon
+static int CurWeapon[ MAX_PLAYER ];
+//current heroe's weapon's explosive flag
+static int CurWeaponExpl[ MAX_PLAYER ];
+//
+static int g_iCurWpnBaseId[ MAX_PLAYER ];
+//
+static int HeroID[ MAX_PLAYER ];
+//
+//
+#define MAX_SFIRM_WPN_CNT		30
+//zmNEW2006May18 - теперь не оружие используется, а интервал
+static int giCurWpnIndex = -1;	//индекс текущего оружия в массиве gWpnScoreIds
+static int gWpnScoreIds[MAX_SFIRM_WPN_CNT];		//id оружий
+static int gWpnScore[MAX_SFIRM_WPN_CNT];		//очки, заработанные за убийства разными оружиями
+static int gWpnMonst[MAX_SFIRM_WPN_CNT];		//кол-во убитых монстров
+//
+static int giCurHallType = -1;
+//
+
+
+#define CurHeroID       HeroID[ giCurArmy ]
+
+//---------------------------------------------------------------------------
+//variables for control some logic from map editor
+int Action1 = -1;       //for music changing (from mapedit)
+int Action2 = -1;       //for exp adding (from mapedit)
+int Action3 = -1;       //for money adding (from mapedit)
+int Action4 = -1;       //for objects adding (from mapedit)
+int Action5 = -1;       //for objects killing (from mapedit)
+int Action6 = -1;       //for shop showing
+
+int Action7 = 0;
+int Action8 = 0;
+int Action9 = 0;
+int Action10 = 0;
+int Action11 = 0;
+int Action12 = 0;
+int Action13 = 0;
+int Action14 = 0;
+int Action15 = 0;
+int Action16 = 0;
+int Action17 = 0;
+int Action18 = 0;
+int Action19 = 0;
+int Action20 = 0;
+
+
+//---------------------------------------------------------------------------
+//старые константы - но они нужны! в некоторых старых менюшках еще используются,
+//а устанавливаются они из сишного кода
+static string MENU_PlayerSex;
+static string MENU_PlayerName;
+static string MENU_Health;
+static string MENU_Rank;
+static string MENU_EXP;
+static string MENU_LEVEL;
+static string MENU_Money;
+
+static string MENU_HEALTH;
+static string MENU_STRENGTH;
+static string MENU_SPEED;
+static string MENU_ACCURACYBASE;
+static string MENU_INTELLIGENCE;
+static string MENU_UNIQUE;
+static string MENU_ARMOR;
+static string MENU_GUNS;
+static string MENU_SHORTGUNS;
+static string MENU_AUTOGUNS;
+static string MENU_GRANADEGUNS;
+static string MENU_ENERGOGUNS;
+static string MENU_MONEYBASE;
+static string MENU_PERK;
+static string MENU_Defence;
+static string MENU_Kills;
+
+//---------------------------------------------------------------------------
+static int g_bInventoryIsShown = 0;
+
+//---------------------------------------------------------------------------
+//types of character screen
+#define CS_NONE         2
+#define CS_MENU         3
+#define CS_SHOP         4
+#define CS_SHOPSMALL    5
+#define CS_CHARSELECT   6
+#define CS_GAME         7
+#define CS_GAME2        8
+#define CS_SURVIVE      9
+
+
+//current charscreen mode
+static int g_iCharScrCurType = CS_NONE;
+
+
+//---------------------------------------------------------------------------
+//forward definitions
+//
+AllignInventory();
+//toggle headlights
+ToggleHeadLights( int nArmy );
+//win current compaign
+Win(bool bInstant);
+InstantWin();
+//loose current compaign
+//Loose();
+//
+RestartLevel();
+LoadCurLevel();
+GotoCurLevel();
+LoadCurNextMap();
+GoToMainMenu();
+//
+RememberStat();
+ChangeNetStatTitles();
+RenewNetStat();
+//
+CommonTact();
+GetUserName();
+//
+AssignHelpersVisibility();
+//
+SetBossEnvGamma(bool bSet);
+BossGammaTact();
+
+#define AVV_GRAPHMODE       1
+#define AVV_VIOLENCEMODE    2
+#define AVV_ALL             3
+
+AssignVidsVisibility(int iType);
+AssignNeededValues(bool bShowAll);
+//
+ShowExpAddSprite();
+HideExpAddSprite();
+//
+CheatNetWin(int iVal);
+//
+Initialize_CL();
+SaveLastProfAndLoadLevs();
+InitGammaForSecretVids();
+//
+//menu types
+#define MT_NOMENU           0
+#define MT_PAUSEMENU        1
+#define MT_SOUNDMENU        2
+#define MT_GRAPHMENU        3
+#define MT_CONTROLSMENU     4
+#define MT_GAMEMENU         5
+#define MT_RKEYSMENU        6
+#define MT_LASTMENU         7
+#define MT_INVMENU          8
+#define MT_LOGSMENU         9
+#define MT_SHOPMENU         10
+#define MT_SURVMENU         11
+#define MT_STATMENU         12
+//
+#define MT_COUNT            13
+
+static string MenuFileNames     [ MT_COUNT ] =
+                                {   "",
+                                    "gamedata\\men\\gamemenu.men",
+                                    "gamedata\\men\\opt_sound.men",
+                                    "gamedata\\men\\opt_graphics.men",
+                                    "gamedata\\men\\opt_controls.men",
+                                    "gamedata\\men\\opt_game.men",
+                                    "gamedata\\men\\redefkeys.men",
+                                    "",                         //MT_LASTMENU
+                                    "",                         //MT_INVMENU
+                                    "gamedata\\men\\logs.men",           //MT_LOGSMENU
+                                    "",                         //MT_SHOPMENU
+                                    "gamedata\\men\\char_survive.men",   //MT_SURVMENU
+                                    "gamedata\\men\\statistics_ingame.men"   //MT_STATMENU
+                                };
+
+CreateOptionsMenu( int iMenuType );
+
+
+//
+PD_AssignSkills(int nArmy, bool bNetSend);
+PD_RemoveSkillIncrease(int nArmy, bool bNetSend);
+PD_AddSkill(int nArmy, bool bNetSend, int ParamNum, int val);
+//
+bool gbDetailsShowed = false;
+static int giLastRecInd = -1;
+//
+ShowRecDetails(int iRecNum);
+DelDetailIfNeed();
+
+//------------------------------------------------------------------------------------------
+#ifndef UTIL_PROFILESEL_H
+    #include "gamedata\scripts\util\util_profilesel.lgc"
+#endif
+
+#ifndef COMMON_DEFS2_H
+    #include "gamedata\scripts\common\common_defs2.lgc"
+#endif
+
+//------------------------------------------------------------------------------------------
+GetGammaIntensive( int gamma )
+{
+  int r=0,g=0,b=0,i=0;
+  b=gamma&255;
+  g=(gamma>>8)&255;
+  r=(gamma>>16)&255;
+  i=0;
+  if( r&128 )
+    i=i-(255-r)*(255-r);
+  else 
+    i=i+r*r;
+  if( g&128 )
+    i=i-(255-g)*(255-g);
+  else 
+    i=i+g*g;
+  if( b&128 )
+    i=i-(255-b)*(255-b);
+  else 
+    i=i+b*b;
+  return i;
+}
+
+
+//------------------------------------------------------------------------------------------
+IsDeathMatch()
+{
+	#ifdef DEATH_MATCH
+		return true;
+	#endif
+	return false;
+}
+
+//------------------------------------------------------------------------------------------
+SetMapTypeEx( int iMapType, string sCampaignName )
+{
+	int i;
+	iff(1)
+	{
+		for(i = 0; i < MAX_LEVEL + 1; i++)
+			Call_ii(EXT_SetQuestLevNum, i, QuestLevNums[i]);
+	}
+    //if( Z_DEBUG )
+    //    SetGamma( 0 );  //ненавижу гамму
+    //
+    Log2("SetMapTypeEx() " + itoa(iMapType) + " - " + sCampaignName);
+    SendCommand(EXT_SwitchHeroCS, false);
+    //
+    GetUserName();
+    //
+    bool bSurviveMode = false;
+#ifdef Z_SURVIVE
+    bSurviveMode = true;
+#endif
+    //
+    if( iMapType != MAP_TYPE_UNKNOWN && iMapType != MAP_TYPE_LEVELSHOP && giMapType != MAP_TYPE_LEVELSHOP)
+        FoundCurLevelNumber(bSurviveMode);
+    //
+    if(bSurviveMode)
+    {
+        sCampaignName = GetSurvObj(giCurLevSurv);
+        Log2("Survive: using " + sCampaignName);
+    }
+    //
+    //LogToConsole( "Current map Name: " + GetMapName() );
+    int OldMapType = giMapType;
+    giMapType = iMapType;
+    gsCampaignName = sCampaignName;
+    gbSurviveMode = bSurviveMode;
+
+    //устанавливаем тип карты. функция должна идти первой!!
+    SetMapType( iMapType, bSurviveMode, sCampaignName, IsDeathMatch() );
+    //
+    CommonTact();   //for HeroID
+    //
+    //прочие операции
+    if( iMapType == MAP_TYPE_LEVEL && OldMapType != MAP_TYPE_LEVELSHOP )
+    {
+        Pause(0);   //*zm2006Mar20
+        RememberStat();
+    }
+
+    //действия с инвентарями
+    SendCommandA( -2, EXT_PROC_SHOWINVENTORY, iMapType == MAP_TYPE_SHOP || iMapType == MAP_TYPE_LEVELSHOP );
+    AllignInventory();
+    //
+    SendCommandA( -2, EXT_AUTOTAKINGDIST, AUTOTAKING_DIST );
+    SendCommand( EXT_SETGAMMAITEMDISABLED, GMA_DSBLD_R, GMA_DSBLD_G, GMA_DSBLD_B );
+}
+
+
+//------------------------------------------------------------------------------------------
+PushMapType()
+{
+    giPrevMapType = giMapType;
+    gsPrevCampaignName = gsCampaignName;
+}
+
+
+//------------------------------------------------------------------------------------------
+PopMapType()
+{
+    SetMapTypeEx( giPrevMapType, gsPrevCampaignName );
+}
+
+
+//------------------------------------------------------------------------------------------
+//Возвращает 1 приблизительно один раз в секунду
+//при вызове в одном такте данной функции повторно
+//она все равно вернет то-же значение что и в первый вызов
+OneTimeInSecond()
+{
+  static int old_time=0;
+  if( (GetTime()-old_time) > 1023 || old_time > GetTime() )
+    old_time = GetTime();
+  if( GetTime()==old_time )
+    return 1;
+  return 0;
+}
+
+
+//------------------------------------------------------------------------------------------
+OneTimeInQuarterSecond()
+{
+    static int old_time=0;
+    if( (GetTime()-old_time) > 255 || old_time > GetTime() )
+        old_time=GetTime();
+    if( GetTime()==old_time )
+        return 1;
+    return 0;
+}
+
+
+//------------------------------------------------------------------------------------
+IsCharacter( int iUnit )
+{
+    int vid = GetVid( iUnit ) - 250;
+    return ( vid >= 0 ) && ( vid < 50 ) && ( vid % 5 == 0 );
+}
+
+
+//------------------------------------------------------------------------------------
+GetFlagmanVid( int nArmy )
+{
+    return 250 + nArmy * 5;
+}
+
+
+//------------------------------------------------------------------------------------------
+CommonTact()
+{
+    int i, j;
+    iff( true )
+    {
+        for( i = 0; i < MAX_PLAYER; i++ )
+        {
+            CurFlashEnergy[ i ] = 100000;
+            Hero_IsDirtyScript[ i ] = 0;
+            Hero_IsDirty[ i ] = 0;
+            CurWeapon[ i ] = 0;
+            CurWeaponExpl[ i ] = 0;
+            HeroID[ i ] = 0;
+        }
+        for( i = 0; i < MAX_SFIRM_WPN_CNT; i++ )
+        {
+        	gWpnScore[i] = 0;
+        	gWpnMonst[i] = 0;
+        	gWpnScoreIds[i] = 0;
+		}
+        Initialize_CL();
+        //initialize input
+    }
+    //
+    static int LastTime = 0;
+    if( LastTime == GetTime() )
+        return;
+	//
+	iGameTime = GetTime() - StartGameTime;
+	iGameTimeSec = iGameTime / 1000;
+    //
+    //int aaa;
+ //   aaa = NetProperty( NET_N_LOCAL_PLAYER );
+  // Log2("NET_N_LOCAL_PLAYER = " + itoa(aaa));
+
+    #ifdef NET_GAME_RUN
+        giCurArmy = NetProperty( NET_N_LOCAL_PLAYER );
+        //Log("giCurArmy = " + itoa(giCurArmy));
+        NetPlCnt = 0;
+        for( i = 0; i < MAX_PLAYER; i++ )
+        {
+        	//Log2("NetProperty( NET_IS_PLAYER_EXIST +  i ) = " + itoa(NetProperty( NET_IS_PLAYER_EXIST + i )));
+        	//Log2("NetProperty(NET_NO_PLAYERS) = " + itoa(NetProperty(NET_NO_PLAYERS)));
+            if( NetProperty( NET_IS_PLAYER_EXIST + i ) && NetProperty(NET_NO_PLAYERS) > 0 )
+            {
+                NetPlArmy[ NetPlCnt ] = i;
+                NetPlCnt++;
+                NetPlayersNames[i] = NetProperty(NET_PLAYER_NAME + i);
+            }
+            else
+            if(GameState != GAME_STATISTICS)//Flagman(i))
+            {
+				//Action(Flagman(i), ANI_DEATH);	//060620 - wit сказал
+				//только дисконнектнутого плеера кидаем в статистику или если хост вырубился
+				if(giCurArmy == i || i == 0)
+					GoFromNetToStat();
+			}
+        }
+        if(NetPlCntOrg < NetPlCnt)
+        {
+        	NetPlCntOrg = NetPlCnt;
+        	for( i = 0; i < MAX_PLAYER; i++ )
+				NetPlArmyOrg[i] = NetPlArmy[i];
+        }
+    #endif
+    //
+    #ifndef NET_GAME_RUN
+        giCurArmy = 0;
+        NetPlCnt = 1;
+        NetPlArmy[ 0 ] = 0;
+    #endif
+    //
+    for( i = 0; i < MAX_PLAYER; i++ )
+    {
+        HeroID[ i ] = SendCommandA( i, EXT_GETHEROID );
+        CurWeapon[i] = SendCommandA( i, EXT_GETWEAPONID );
+		g_iCurWpnBaseId[i] = SendCommandA(i, EXT_GETWEAPONID, 1);
+        //
+        if( !IsCharacter( Flagman(i) ) )
+            CurWeaponExpl[ i ] = 70;	//*zm080429
+        else
+        if( CurWeapon[ i ] )
+            CurWeaponExpl[ i ] = SendCommand( EXT_GETSKILL, CurWeapon[ i ], RPGWEAPON_EXPLOSIVE );
+        else
+            CurWeaponExpl[ i ] = 0;
+        //
+        Hero_IsDirty[i] = SendCommandA( i, EXT_GETDIRTYSTATE ) || Hero_IsDirtyScript[i];
+        Hero_IsDirtyScript[i] = false;
+        //
+#ifndef NET_GAME_RUN
+	/*if(i==0)
+	{
+		giCurWpnIndex = -1;
+		for(j = 0; j < MAX_SFIRM_WPN_CNT; j++)	//устанавливаем giCurWpnIndex
+		{
+			if(gWpnScoreIds[j] == CurWeapon[i])
+			{
+				giCurWpnIndex = j;
+				break;
+			}
+		}
+		if(giCurWpnIndex == -1)		//новое оружие - надо вставить
+		{
+			j = 0;
+			while(j < MAX_SFIRM_WPN_CNT && gWpnScoreIds[j] != 0)
+				j++;
+			if(j < MAX_SFIRM_WPN_CNT)
+			{
+				gWpnScoreIds[j] = CurWeapon[i];
+				giCurWpnIndex = j;
+			}
+			else
+				Log2("error - MAX_SFIRM_WPN_CNT");
+		}
+	}*/
+#endif
+	//теперь не оружие используется, а интервал
+	giCurWpnIndex = SendCommand(EXT_GetSurvInt,( GetTime() - StartGameTime ) / 1000, 1);
+    }
+    //
+    LastTime = GetTime();
+}
+
+
+//------------------------------------------------------------------------------------------
+HideAllSprites( bool bHide )
+{
+    int i;
+    for ( i = 1; i < MAX_VID_NUM; i++ )
+    {
+        if( GetVidData( i, VID_EXIST ) )
+        {
+            if ( GetVidData( i, VID_SPRITETYPE ) != U_MENU )
+            {
+                SetVidData( i, VID_HIDE, bHide );
+                //if( bHide )
+                //  Log( "Vid " + itoa(i) + " was hided from HideAllSprites" );
+                //else
+                //  Log( "Vid " + itoa(i) + " was shown from HideAllSprites" );
+            }
+        }
+    }
+    //
+    AssignNeededValues(false);
+    //AssignHelpersVisibility();
+    //AssignVidsVisibility(AVV_ALL);
+}
+
+
+//------------------------------------------------------------------------------------------
+//находит текущий профиль - грузит из реестра номер последнего, грузит список профилей
+GetUserName()
+{
+    string sCurMapName = ToLower( GetMapName() );
+    if( sCurMapName == "gamedata\\maps\\logo.map" )   //zmTEMP!?
+    {
+        SendCommand( EXT_SetCurProf, -1 );
+        return;
+    }
+    //
+    //*zm2006Mar01 - для запуска двух игр на одной машине
+    if(SendCommand(EXT_GetCurProf) == -1)
+    {
+        int iLastLoadedProfile = GetGlobValI("LastLoadedProfile",-1);
+        SendCommand( EXT_SetCurProf, iLastLoadedProfile );
+    }
+    //проверяем, существует ли данный профиль
+    iff(true)
+        ProfileInitLoad();
+    //
+    int CurProfile = SendCommand(EXT_GetCurProf);
+    //
+    string FirstProf = "";
+    int iFirstProf = -1;
+    int i;
+    bool found = false;
+    for( i = 0; i < MAX_PROFILE_NUM; i++ )
+    {
+        if( ProfNames[i] != "" && i == CurProfile )
+        {
+            found = true;
+            break;
+        }
+        if( FirstProf == "" && ProfNames[i] != "" )
+        {
+            FirstProf = ProfNames[i];
+            iFirstProf = i;
+        }
+    }
+    //Log2("GetUserName()" + FirstProf);
+    //если не найден профиль. тогда возвращаем первый профиль из списка
+    if( !found )
+    {
+        SendCommand( EXT_SetCurProf, iFirstProf );
+        //если в списке вообще нет профилей, то возвращаем дефолтовое имя (в нормальной игре такого не бывает)
+        if( iFirstProf == -1 )
+        {
+            AddProfNameToReg( 0, GetString( "menu", "DefaultName" ) );
+            ReloadProfsFromReg(false);
+            SendCommand( EXT_SetCurProf, 0 );
+        }
+        //if( FirstProf == "" )
+        //  PlayerName = GetString("menu","DefaultName");
+
+        //запоминаем
+        //SetRe(GetDefaultRegPat(),"PlayerName",PlayerName);
+        SaveLastProfAndLoadLevs();
+    }
+    //
+    iff(1)
+    {
+        //хотя бы один раз надо сохранить чтобы прописались некот. константы (см. SaveLastProfAndLoadLevs() )
+        SaveLastProfAndLoadLevs();
+    }
+}
+
+
+//------------------------------------------------------------------------------------------
+SaveLastProfAndLoadLevs()
+{
+    int CurProf = SendCommand(EXT_GetCurProf);
+    SetGlobValI( "LastLoadedProfile", CurProf );
+    Log2( "LastLoadedProfile = " + itoa(CurProf) + " . (from SaveLastProfAndLoadLevs())" );
+    //
+    string name = GetCurUserName();
+    Log2( "PlayerName = " + name + " . (from SaveLastProfAndLoadLevs())" );
+    SendCommandC( EXT_SETUSERNAME, name );
+    //
+    PlayerName = name;
+    //
+    giCurLevCmpgn = GetValI("giCurLevCmpgn", 0 );
+    giCurLevSurv = GetValI("giCurLevSurv", 0 );
+}
+
+
+//------------------------------------------------------------------------------------------
+IsCarVid( int iVid )
+{
+    bool ret = false;
+    //
+    int i = 0;
+    int size = sizeof( CarsVids ) / sizeof(int);
+    for( i = 0; i < size; i++ )
+    {
+        if( iVid == CarsVids[ i ] )
+        {
+            ret = true;
+            break;
+        }
+    }
+    //
+    return ret;
+}
+
+
+//------------------------------------------------------------------------------------------
+IsCar( int iUnit )
+{
+    return IsCarVid(GetVid(iUnit));
+}
+
+
+//------------------------------------------------------------------------------------------
+//вызывает SetGama только если nArmy == giCurArmy
+SetGammaEx( int nArmy, int gamma )
+{
+    if( nArmy == giCurArmy )
+        SetGamma( gamma );
+}
+
+
+//------------------------------------------------------------------------------------------
+//find nearest flagman
+//<iRadius> - radius of search. if <iRadius> == 0 - it's infinite
+FindNearestFlagman( int x, int y, int iRadius )
+{
+    int NearFlagman = 0;
+    int BestDist = 0;
+    int i;
+    for( i = 0; i < NetPlCnt; i++ )
+    {
+        int fl = Flagman( NetPlArmy[i] );
+        if( fl && IsCharacter( fl ) )
+        {
+            int dist = SizeTo( fl, x, y );
+            if( !iRadius || dist <= iRadius )
+            {
+                if( !NearFlagman || dist <= BestDist )
+                {
+                    NearFlagman = fl;
+                    BestDist = dist;
+                }
+            }
+        }
+    }
+    return NearFlagman;
+}
+
+
+//---------------------------------------------------------------------------
+TurnOffVidArray( int *Vids, int iSize, bool bTurnOff )
+{
+    int i;
+    for( i = 0; i < iSize; i++ )
+    {
+        if( Vids[i] && GetVidData( Vids[i], VID_EXIST ) )
+        {
+            if ( GetVidData(Vids[i], VID_IMPORTANT_FOR_SYNC) )
+                Log("!!!ERROR!!! Graph Detail Vid[" + itoa(Vids[i]) + "] propImportantForSync");
+            SetVidData( Vids[i], VID_NOT_CREATE_AS_CHILD, bTurnOff );
+            SetVidData( Vids[i], VID_HIDE, bTurnOff );
+            //if( bTurnOff )
+            //  Log( "Vid " + itoa( Vids[i] ) + " was hided" );
+            //else
+            //  Log( "Vid " + itoa( Vids[i] ) + " was shown" );
+        }
+    }
+}
+
+
+//---------------------------------------------------------------------------
+SetGammaVidArray( int *Vids, int iSize, int iGamma )
+{
+    int i, army;
+    for( i = 0; i < iSize; i++ )
+    {
+        if( Vids[i] && GetVidData( Vids[i], VID_EXIST ) )
+        {
+            //Log( "Vid " + itoa( Vids[i] ) + " was colored to gamma " + itoa(iGamma) );
+            //zmTODOForNet
+            for( army = 0; army <= 4; army++ )  //zmTEMP?
+                SetVidData( Vids[i], VID_GAMMA + army, iGamma );
+        }
+    }
+}
+
+
+//---------------------------------------------------------------------------
+SetMenuPause()
+{
+    bool t = g_bInventoryIsShown || g_iCharScrCurType == CS_GAME || g_iCharScrCurType == CS_SURVIVE
+            || g_iCharScrCurType == CS_SHOPSMALL;
+    Pause(t);
+}
+
+
+//------------------------------------------------------------------------------------
+IsMonsterVid( int iVid )
+{
+    bool ret = false;
+    //
+    int i = 0;
+    int size = sizeof( MonstersVid ) / sizeof(int);
+    for( i = 0; i < size; i++ )
+    {
+        if( iVid == MonstersVid[ i ] )
+        {
+            ret = true;
+            break;
+        }
+    }
+    //
+    return ret;
+}
+
+
+//------------------------------------------------------------------------------------
+IsMonstToHypnVid( int iVid )
+{
+    bool ret = false;
+    //
+    int i = 0;
+    int size = sizeof( MonstToHypnVid ) / sizeof(int);
+    for( i = 0; i < size; i++ )
+    {
+        if( iVid == MonstToHypnVid[ i ] )
+        {
+            ret = true;
+            break;
+        }
+    }
+    //
+    return ret;
+}
+
+
+//------------------------------------------------------------------------------------
+IsMonstExplodeKillVid( int iVid )
+{
+    bool ret = false;
+    //
+    int i = 0;
+    int size = sizeof( MonstExplodeKillVid ) / sizeof(int);
+    for( i = 0; i < size; i++ )
+    {
+        if( iVid == MonstExplodeKillVid[ i ] )
+        {
+            ret = true;
+            break;
+        }
+    }
+    //
+    return ret;
+}
+
+
+//------------------------------------------------------------------------------------
+IsSurvMonsterVid( int iVid )
+{
+    bool ret = false;
+    //
+    int i = 0;
+    int size = sizeof( SurvMonstersVidAdd ) / sizeof(int);
+    for( i = 0; i < size; i++ )
+    {
+        if( iVid == SurvMonstersVidAdd[ i ] )
+        {
+            ret = true;
+            break;
+        }
+    }
+    //
+    return ret;
+}
+
+
+//------------------------------------------------------------------------------------
+GetMonsterVidList( int iNum )
+{
+    int s1 = sizeof(MonstersVid) / sizeof(int);
+    int s2 = sizeof(MonsterParentsVid) / sizeof(int);
+    //
+    if( iNum == -1 )    //хотят получить размер списка
+        return s1 + s2;
+    //
+    if( iNum >= s1 + s2 || iNum < 0 )   //error
+        return -1;
+    //
+    if( iNum < s1  )
+        return MonstersVid[iNum];
+
+    return MonsterParentsVid[iNum-s1];
+}
+
+
+//------------------------------------------------------------------------------------------
+GetMaxSpeedPercent()
+{
+    return MAX_SPEED_PERCENT;
+}
+
+
+//------------------------------------------------------------------------------------------
+GetQuestLevNum(int iLevNum)
+{
+	if(iLevNum < 0 || iLevNum > MAX_LEVEL)
+		return iLevNum;
+	//
+	return QuestLevNums[iLevNum];
+}
+
+
+//------------------------------------------------------------------------------------------
+SetVidColorBlood(int red)// red != 0 - red blood
+{
+    int i;
+    int color = RECOLOR_BLOOD_RED;
+    if(!red)
+    	color = RECOLOR_BLOOD_GREEN;
+	//
+	for ( i = 0; i < sizeof(ReColorUnitBlood)/4; i++ )
+	{
+		if(ReColorUnitBlood[i] > 0)
+			SetVidData(ReColorUnitBlood[i], VID_RECOLORUNIT, color);
+	}
+}
+
+//------------------------------------------------------------------------------------------
+//吸血鬼回血冷却：记录上一次回血的时刻（0 = 冷却已结束）
+int giVampireCoolStart = 0;
+//自愈天赋：记录最后一次血量变动的时刻（平静多久开始回血）
+int giHealIdleStart = 0;
+//鹰眼洞察天赋：爆发开始时刻、冷却开始时刻、上次闪烁时刻、当前已闪烁次数（0=不在爆发中）
+int giEagleBurstStart = 0;
+int giEagleCoolStart = 0;
+int giEagleLastBlink = 0;
+int giEagleBurstCount = 0;
+//经验大师 G 技能：5 分钟经验加成开始时刻（0=未激活）
+int giEduBuffStart = 0;
+//经验大师 G 技能：上一帧时间，用于地图时钟回退时保持剩余时间
+int g_iEduBuffLastTime = 0;
+//军火商人 G 技能：本关已用次数（状态栏与商店共用）
+int giShopFixUsed = 0;
+//军火商人：每关返现上限与已用次数（HUD 与商店共用）
+#define SHOP_DISC_MAX_REFUNDS 3
+int giShopDiscRefundCnt = 0;
+//护甲工程 G 技能：本关已用次数、爆裂额外次数池、关卡标识
+int g_iArmorFixUsed = 0;
+int g_iArmorBurstPool = 0;
+string gsArmorFixLevel = "";
+//嗜血屠夫 G 技能：本关已用次数、关卡标识
+int g_iHealFixUsed = 0;
+string gsHealFixLevel = "";
+//枪械专家 G 技能：本关已用次数、关卡标识
+int g_iGunFixUsed = 0;
+string gsGunFixLevel = "";
+//秘藏猎人 G 技能：本关已用次数、关卡标识
+int g_iEagleFixUsed = 0;
+string gsEagleFixLevel = "";
+//秘藏猎人 G 技能：10 分钟内每次奖励 +2 的开始时刻（0=未激活）
+int giEagleBuffStart = 0;
+//急救专家 G 技能（护罩）：本关已用次数、关卡标识
+int g_iShieldFixUsed = 0;
+string gsShieldFixLevel = "";
+//经验大师 G 技能：本关已用次数、关卡标识
+int g_iEduFixUsed = 0;
+string gsEduFixLevel = "";
+
+//嗜血屠夫：血量上限加成（1点50、50点100、100点150、150点200、200点250，中间线性）
+VampireMaxHpBonus( int iPerk )
+{
+	if( iPerk >= 200 )
+		return VAMPIRE_MAXHP_AT_200;
+	if( iPerk >= 100 )
+		return VAMPIRE_MAXHP_AT_100 + ( iPerk - 100 ) * ( VAMPIRE_MAXHP_AT_200 - VAMPIRE_MAXHP_AT_100 ) / 100;
+	if( iPerk >= 50 )
+		return VAMPIRE_MAXHP_AT_50 + ( iPerk - 50 ) * ( VAMPIRE_MAXHP_AT_100 - VAMPIRE_MAXHP_AT_50 ) / 50;
+	if( iPerk >= 1 )
+		return VAMPIRE_MAXHP_AT_1 + ( iPerk - 1 ) * ( VAMPIRE_MAXHP_AT_50 - VAMPIRE_MAXHP_AT_1 ) / 49;
+	return 0;
+}
+
+//嗜血屠夫：每次击杀回血量（1点50、50点100、100点150、150点200、200点250，中间线性）
+VampireHealPct( int iPerk )
+{
+	if( iPerk >= 200 )
+		return VAMPIRE_HEAL_AT_200;
+	if( iPerk >= 100 )
+		return VAMPIRE_HEAL_AT_100 + ( iPerk - 100 ) * ( VAMPIRE_HEAL_AT_200 - VAMPIRE_HEAL_AT_100 ) / 100;
+	if( iPerk >= 50 )
+		return VAMPIRE_HEAL_AT_50 + ( iPerk - 50 ) * ( VAMPIRE_HEAL_AT_100 - VAMPIRE_HEAL_AT_50 ) / 50;
+	if( iPerk >= 1 )
+		return VAMPIRE_HEAL_AT_1 + ( iPerk - 1 ) * ( VAMPIRE_HEAL_AT_50 - VAMPIRE_HEAL_AT_1 ) / 49;
+	return 0;
+}
+
+//嗜血屠夫：吸血冷却毫秒数（1点8秒、50点7秒、100点6秒、150点5秒、200点4秒，中间线性）
+VampireCoolMs( int iPerk )
+{
+	if( iPerk <= 1 )
+		return 8000;
+	if( iPerk >= 200 )
+		return 4000;
+	if( iPerk >= 150 )
+		return 5000 - ( iPerk - 150 ) * 1000 / 50;
+	if( iPerk >= 100 )
+		return 6000 - ( iPerk - 100 ) * 1000 / 50;
+	if( iPerk >= 50 )
+		return 7000 - ( iPerk - 50 ) * 1000 / 50;
+	return 8000 - ( iPerk - 1 ) * 1000 / 49;
+}
+
+//按天赋点数算冷却毫秒数：1~100 点 12->6 秒，101~200 点 6->3 秒
+//自愈天赋：平静多久后开始回血（冷却毫秒数）
+//1 点 -> 12 秒，50 点 -> 9 秒，100 点 -> 6 秒，200 点 -> 3 秒
+HealCoolMs( int iPerk )
+{
+	if( iPerk <= 1 )
+		return 12000;
+	if( iPerk >= 200 )
+		return 3000;
+	if( iPerk > 100 )
+		return 6000 - ( iPerk - 100 ) * 3000 / 100;
+	return 12000 - ( iPerk - 1 ) * 6000 / 99;
+}
+
+//鹰眼洞察天赋：10 连闪后的冷却毫秒数
+//1 点 -> 30 秒，50 点 -> 20 秒，100 点 -> 10 秒，200 点 -> 5 秒
+EagleCoolMs( int iPerk )
+{
+	if( iPerk <= 1 )
+		return 30000;
+	if( iPerk >= 200 )
+		return 5000;
+	if( iPerk > 100 )
+		return 10000 - ( iPerk - 100 ) * 5000 / 100;
+	if( iPerk >= 50 )
+		return 20000 - ( iPerk - 50 ) * 10000 / 50;
+	return 30000 - ( iPerk - 1 ) * 10000 / 49;
+}
+
+//鹰眼洞察天赋：缓存本关 1385 红色箭头坐标（箭头不在 FindNearestSprite 的索引里，只能全量遍历查找）
+#define EAGLE_MAX_ARROWS	256
+static int giEagleArrowX[ EAGLE_MAX_ARROWS ];
+static int giEagleArrowY[ EAGLE_MAX_ARROWS ];
+static int giEagleArrowCnt = 0;
+static string gsEagleArrowMap = "";
+static int giEagleArrowRefreshTime = 0;
+//1 = 玩家当前在某个 1385 箭头的 1000 范围内
+int giEagleInRange = 0;
+
+//隐藏点：红色箭头 1385，或真正的秘密物品本体（1795/1796/1749/2608）
+IsEaglePointVid( int iVid )
+{
+	if( iVid == 1385 || iVid == 432 || iVid == 433 )
+		return true;
+	if( iVid == 1795 || iVid == 1796 || iVid == 1749 || iVid == 2608 )
+		return true;
+	return false;
+}
+
+//扫描并缓存本关所有隐藏点坐标（FirstSprite 全量遍历较慢，不能每帧调用）
+RefreshEagleArrows()
+{
+	int iSpr;
+	giEagleArrowCnt = 0;
+	for( iSpr = FirstSprite(); iSpr; iSpr = NextSprite() )
+	{
+		if( giEagleArrowCnt < EAGLE_MAX_ARROWS && IsEaglePointVid( GetVid( iSpr ) ) )
+		{
+			giEagleArrowX[ giEagleArrowCnt ] = GetX( iSpr );
+			giEagleArrowY[ giEagleArrowCnt ] = GetY( iSpr );
+			giEagleArrowCnt++;
+		}
+	}
+	for( iSpr = FirstUnit( U_UNIT | U_AVIA ); iSpr; iSpr = NextUnit() )
+	{
+		if( giEagleArrowCnt < EAGLE_MAX_ARROWS && IsEaglePointVid( GetVid( iSpr ) ) )
+		{
+			giEagleArrowX[ giEagleArrowCnt ] = GetX( iSpr );
+			giEagleArrowY[ giEagleArrowCnt ] = GetY( iSpr );
+			giEagleArrowCnt++;
+		}
+	}
+}
+
+// 隐藏点标识（1385/432/433）的 1000 范围内（坐标每 2 秒刷新一次）
+EagleNearArrow( int iArmy )
+{
+	int iFl = Flagman( iArmy );
+	if( !iFl )
+		return false;
+	int now = GetTime();
+	string sMap = GetMapName();
+	if( sMap != gsEagleArrowMap )
+	{
+		gsEagleArrowMap = sMap;
+		giEagleInRange = 0;
+		giEagleArrowRefreshTime = 0;
+	}
+	if( giEagleArrowRefreshTime == 0 || now - giEagleArrowRefreshTime > 2000 )
+	{
+		giEagleArrowRefreshTime = now;
+		RefreshEagleArrows();
+	}
+	int x = GetX( iFl );
+	int y = GetY( iFl );
+	int i;
+	for( i = 0; i < giEagleArrowCnt; i++ )
+	{
+		int dx = x - giEagleArrowX[ i ];
+		int dy = y - giEagleArrowY[ i ];
+		if( dx * dx + dy * dy <= 1000 * 1000 )
+			return true;
+	}
+	return false;
+}
+
+//鹰眼洞察天赋：弹药和金钱获取量加成百分比
+//1 点 -> 10%，50 点 -> 20%，100 点 -> 30%，150 点 -> 40%，200 点 -> 50%
+EagleBonusPct( int iPerk )
+{
+	if( iPerk <= 0 )
+		return 0;
+	if( iPerk >= 200 )
+		return 50;
+	if( iPerk >= 150 )
+		return 40 + ( iPerk - 150 ) * 10 / 50;
+	if( iPerk >= 100 )
+		return 30 + ( iPerk - 100 ) * 10 / 50;
+	if( iPerk >= 50 )
+		return 20 + ( iPerk - 50 ) * 10 / 50;
+	return 10 + ( iPerk - 1 ) * 10 / 49;
+}
+
+//自愈天赋：按点数算“回满整条血”所需毫秒数
+//50 点 -> 30 秒，100 点 -> 21 秒，150 点 -> 15 秒，200 点 -> 9 秒
+HealFullMs( int iPerk )
+{
+	if( iPerk <= 0 )
+		return 0;
+	if( iPerk >= 200 )
+		return 9000;
+	if( iPerk >= 100 )
+		return 21000 - ( iPerk - 100 ) * 120;	//100 点 21 秒，150 点 15 秒，200 点 9 秒
+	if( iPerk >= 50 )
+		return 30000 - ( iPerk - 50 ) * 180;	//50 点 30 秒，100 点 21 秒
+	return 30000 + ( 50 - iPerk ) * 400;		//50 点以下：每点 +0.4 秒（1 点 49.6 秒）
+}
+
+//自愈天赋：使用医疗道具时回血量的加成百分比
+//50 点 -> +10%，100 点 -> +20%，200 点 -> +30%，中间线性过渡
+MedkitBonusPct( int iPerk )
+{
+	if( iPerk <= 0 )
+		return 0;
+	if( iPerk >= 200 )
+		return 30;
+	if( iPerk >= 100 )
+		return 20 + ( iPerk - 100 ) * 10 / 100;
+	if( iPerk >= 50 )
+		return 10 + ( iPerk - 50 ) * 10 / 50;
+	return iPerk * 10 / 50;
+}
+
+//生存直觉（教育）天赋：经验获取倍率（百分比，100 = 不加成）
+//linear: 0->100%，100->125%，200->150%
+EduExpPct( int iPerk )
+{
+	if( iPerk <= 0 )
+		return 100;
+	if( iPerk >= 200 )
+		return 150;
+	if( iPerk >= 100 )
+		return 125 + ( iPerk - 100 ) / 4;
+	return 100 + iPerk / 4;
+}
+
+// ========== Energy_ioncannon_v4 持续伤害区域 (471.vid) ==========
+// 3430→71 转换瞬间在爆炸点 CreateSprite(471)
+// 持续 3 秒渐隐 + 每 100ms 对范围内怪物造成 1200 固定伤害
+#define NUKE_ZONE_MAX 16
+#define NUKE_ZONE_RADIUS 1000
+#define NUKE_ZONE_DURATION 5000      // 绿光+伤害 5 秒
+#define NUKE_ZONE_FADEOUT 2000       // 伤害结束后 2 秒缩到 0 消失
+#define NUKE_ZONE_DMG_DELAY 2000    // 绿光出现 2 秒后才开始伤害
+#define NUKE_ZONE_DMG_INTERVAL 1000   // 1秒一次
+#define NUKE_ZONE_DMG 12500           // 单次 12500（DPS=12500/秒）
+#define NUKE_ZONE_SCALE_START 4500   // 起始缩放
+#define NUKE_ZONE_SCALE_END 300      // 结束缩放
+#define NUKE_ZONE_SPAWN_DELAY 0       // 爆炸后 0ms 立刻出现
+static int giNukeZoneSpr[NUKE_ZONE_MAX];
+static int giNukeZoneX[NUKE_ZONE_MAX];
+static int giNukeZoneY[NUKE_ZONE_MAX];
+static int giNukeZoneStart[NUKE_ZONE_MAX];
+static int giNukeZoneStartScale[NUKE_ZONE_MAX];
+static int giNukeZoneLastDmg[NUKE_ZONE_MAX];
+static int giNukeZoneCnt = 0;
+// 延迟创建 pending 数组
+static int giNukePendingX[NUKE_ZONE_MAX];
+static int giNukePendingY[NUKE_ZONE_MAX];
+static int giNukePendingZ[NUKE_ZONE_MAX];
+static int giNukePendingTime[NUKE_ZONE_MAX];
+static int giNukePendingCnt = 0;

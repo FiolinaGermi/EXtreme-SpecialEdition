@@ -109,7 +109,7 @@ static int g_iGunSlowTick = 0;		//上次给新刷敌人补降速的时刻
 static int g_iGunSlowUnitCnt = 0;	//上一次实际降速的敌人数量
 static int g_iGunSlowGammaOrig = 0;	//子弹时间前的画面 gamma
 static int g_iGunSlowGrayGamma = 0;	//子弹时间开始时的灰暗 gamma
-static int g_iGunSlowResist = 0;	//子弹时间期间临时抗性：0=未激活，25=激活中
+static int g_iGunSlowResist = 0;	//子弹时间期间临时抗性：0=未激活，40=激活中
 static int g_iGunSlowGammaStart = 0;	//画面压暗的起始时刻
 
 //护甲归零恢复：护甲值闪烁 6 次后开始 3 分钟冷却，冷却结束修满
@@ -519,11 +519,11 @@ UpdateBrokenArmorDefence( int armor, int armorHp )
 	}
 	else
 		BrokenArmorDefence = false;
-	//嗜血屠夫抗性：每 10 点 +1%，最多 20%
-	int resist = SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_PERK_VAMPIRE ) / 10;
-	if( resist > 20 )
-		resist = 20;
-	//枪械专家子弹时间临时抗性：激活时 +25%
+	//嗜血屠夫抗性：每 5 点 +1%，最多 40%
+	int resist = SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_PERK_VAMPIRE ) / 5;
+	if( resist > 40 )
+		resist = 40;
+	//枪械专家子弹时间临时抗性：激活时 +40%
 	resist += g_iGunSlowResist;
 	if( resist > 50 )
 		resist = 50;
@@ -2309,7 +2309,7 @@ GunFixTact()
 	//
 	g_iGunSlowStart = now;
 	g_iGunFixUsed++;
-	g_iGunSlowResist = 25;	//子弹时间期间 +25% 临时抗性
+	g_iGunSlowResist = 40;	//子弹时间期间 +40% 临时抗性
 	GunSlowApply();
 	g_iGunSlowTick = now;
 	return 1;
@@ -3806,7 +3806,7 @@ DrawAimHud()
 	int perkVamp = SendCommand( EXT_GETSKILL, CurHeroID, RPGHERO_PERK_VAMPIRE );
 	if( giVampireCoolStart > 0 && perkVamp > 0 )
 	{
-		int vampTotal = HealCoolMs( perkVamp );
+		int vampTotal = VampireCoolMs( perkVamp );
 		int vampElapsed = GetTime() - giVampireCoolStart;
 		if( vampElapsed >= 0 && vampElapsed < vampTotal )
 			vampPercent = vampElapsed * 100 / vampTotal;
@@ -5130,17 +5130,49 @@ HxlqHudTextTact()
 //------------------------------------------------------------------------------------------
 // 左下角（技能 HUD 上方）：经验大师专属提示
 // vid 447 = jybl.vid（40x45 带描边字形，单色）
-// 帧序：经0 验1 倍2 率3 点4 数5 追6 加7 ：8 数字 0=9 … 9=18 S19 点20 %21
+// 帧序：经0 验1 倍2 率3 点4 数5 追6 加7 ：8 数字 0=9 … 9=18 S19 点20 %21 弱22 点23 标24 记25 启26 用27 时28 间29 量30 个31 伤32 害33 +34
 #define JYBL_VID              447
-#define JYBL_SCALE            1000
+#define JYBL_SCALE            400	//100x112 字形缩放到 40x45（与秘藏猎人 YBS 一致）
 #define JYBL_GLYPH_HALF       16	//首字“经”墨迹半宽（屏幕像素，40x45 字形）
 #define JYBL_X                12	//与下方技能 HUD 左对齐
 #define JYBL_OFF_Y1           -143	//第一行（技能行上方两行）
 #define JYBL_OFF_Y2           -114	//第二行
 #define JYBL_MAXGLYPH         10
+#define JYBL_MAXGLYPH3        12	//标记区块四行的字形上限
+#define JYBL_OFF_Y3           -201	//第三行（弱点标记：启用）
+#define JYBL_OFF_Y4           -172	//第四行（标记伤害）
+#define JYBL_OFF_Y5           -143	//第五行（标记时间）
+#define JYBL_OFF_Y6           -114	//第六行（标记数量）
+//新增字形帧号（jybl.vid 22~31）：22弱 23点 24标 25记 26启 27用 28时 29间 30量 31个
+#define JYBLF_WEAK            22	//弱
+#define JYBLF_DOT             23	//点
+#define JYBLF_MARK            24	//标
+#define JYBLF_SIGN            25	//记
+#define JYBLF_ON              26	//启
+#define JYBLF_USE             27	//用
+#define JYBLF_TIME            28	//时
+#define JYBLF_BETWEEN         29	//间
+#define JYBLF_AMOUNT          30	//量
+#define JYBLF_PIECE           31	//个
+#define JYBLF_HURT            32	//伤
+#define JYBLF_HARM            33	//害
+#define JYBLF_PLUS            34	//+
 
 static int JybT1[JYBL_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 static int JybT2[JYBL_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int JybT3[JYBL_MAXGLYPH3] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int JybT4[JYBL_MAXGLYPH3] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int JybT5[JYBL_MAXGLYPH3] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int JybT6[JYBL_MAXGLYPH3] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int JybN3 = 0;
+static int JybN4 = 0;
+static int JybN5 = 0;
+static int JybN6 = 0;
+static int JybY3v = 0;
+static int JybY4v = 0;
+static int JybY5v = 0;
+static int JybY6v = 0;
+static int JybMarkSeen = -1;
 static int JybN1 = 0;
 static int JybN2 = 0;
 static int JybX = 0;
@@ -5164,8 +5196,19 @@ ResetJybHandles()
 		JybT1[i] = 0;
 		JybT2[i] = 0;
 	}
+	for( i = 0; i < JYBL_MAXGLYPH3; i++ )
+	{
+		JybT3[i] = 0;
+		JybT4[i] = 0;
+		JybT5[i] = 0;
+		JybT6[i] = 0;
+	}
 	JybN1 = 0;
 	JybN2 = 0;
+	JybN3 = 0;
+	JybN4 = 0;
+	JybN5 = 0;
+	JybN6 = 0;
 }
 
 DestroyJybText()
@@ -5176,8 +5219,19 @@ DestroyJybText()
 		if( JybT1[i] ) { Destroy( JybT1[i] ); JybT1[i] = 0; }
 		if( JybT2[i] ) { Destroy( JybT2[i] ); JybT2[i] = 0; }
 	}
+	for( i = 0; i < JYBL_MAXGLYPH3; i++ )
+	{
+		if( JybT3[i] ) { Destroy( JybT3[i] ); JybT3[i] = 0; }
+		if( JybT4[i] ) { Destroy( JybT4[i] ); JybT4[i] = 0; }
+		if( JybT5[i] ) { Destroy( JybT5[i] ); JybT5[i] = 0; }
+		if( JybT6[i] ) { Destroy( JybT6[i] ); JybT6[i] = 0; }
+	}
 	JybN1 = 0;
 	JybN2 = 0;
+	JybN3 = 0;
+	JybN4 = 0;
+	JybN5 = 0;
+	JybN6 = 0;
 	JybAnchorY = -99999;
 }
 
@@ -5195,16 +5249,42 @@ JybPut( int iLine, int iFrame, int iAdv )
 	int y = JybY2v;
 	if( iLine == 0 )
 		y = JybY1v;
+	else if( iLine == 1 )
+		y = JybY2v;
+	else if( iLine == 2 )
+		y = JybY3v;
+	else if( iLine == 3 )
+		y = JybY4v;
+	else if( iLine == 4 )
+		y = JybY5v;
+	else
+		y = JybY6v;
 	int spr = CreateJybGlyph( iFrame, JybX, y );
 	if( iLine == 0 )
 	{
 		if( JybN1 < JYBL_MAXGLYPH ) { JybT1[JybN1] = spr; JybN1++; }
 	}
-	else
+	else if( iLine == 1 )
 	{
 		if( JybN2 < JYBL_MAXGLYPH ) { JybT2[JybN2] = spr; JybN2++; }
 	}
-	JybX += iAdv * JYBL_SCALE / 1000;
+	else if( iLine == 2 )
+	{
+		if( JybN3 < JYBL_MAXGLYPH3 ) { JybT3[JybN3] = spr; JybN3++; }
+	}
+	else if( iLine == 3 )
+	{
+		if( JybN4 < JYBL_MAXGLYPH3 ) { JybT4[JybN4] = spr; JybN4++; }
+	}
+	else if( iLine == 4 )
+	{
+		if( JybN5 < JYBL_MAXGLYPH3 ) { JybT5[JybN5] = spr; JybN5++; }
+	}
+	else
+	{
+		if( JybN6 < JYBL_MAXGLYPH3 ) { JybT6[JybN6] = spr; JybN6++; }
+	}
+	JybX += iAdv;
 }
 
 //画 iDigits 位数字，iTrailW 为最后一位后面紧跟的字形宽度（% 或 点）
@@ -5265,26 +5345,50 @@ JybHudTextTact()
 	int mult = EduExpPct( perk ) + intelPct;
 	if( giEduBuffStart > 0 && GetTime() - giEduBuffStart < 300000 )
 		mult += 25;	//G 技能 5 分钟内额外 +25%
-	int addPts = perk * 4 / MAXIMUM_PERK_VALUE;	//每升一级追加属性点
-	if( addPts > 3 )
-		addPts = 3;	//150 点后封顶 +3
+	int addPts = 2;	//选了经验大师后固定每升一级多给 2 点属性点
+	//弱点标记：经验大师 >= 50 点才显示（数值随点数成长）
+	int markOn = 0;
+	int markSec = 0;
+	int markCnt = 0;
+	int markPct = 0;
+	if( perk >= 50 )
+	{
+		markOn = 1;
+		markSec = 2 + perk / 50;	//50 点 3 秒，200 点 6 秒
+		markCnt = perk * 3 / 50;	//50 点 3 个，200 点 12 个
+		markPct = perk / 10;		//50 点 +5%，200 点 +20%
+	}
 	//锚点：武器面板精灵（与技能 HUD 相同）
 	int ay = GetTalentHudAnchorY();
 	//技能/状态 HUD 未显示时，整块下移两行填补空白
 	if( !giJntsHudShown )
 		ay = ay + 58;
-	if( ( JybT1[0] || JybT2[0] ) && JybHeroSeen == hero && JybPerkSeen == perk
-		&& JybMultSeen == mult && JybAddSeen == addPts && JybAnchorY == ay )
+	int markKey = markOn * 10000 + markSec * 100 + markCnt;
+	if( ( JybT1[0] || JybT2[0] || JybT3[0] ) && JybHeroSeen == hero && JybPerkSeen == perk
+		&& JybMultSeen == mult && JybAddSeen == addPts && JybAnchorY == ay
+		&& JybMarkSeen == markKey )
 		return;
 	DestroyJybText();
-	JybY1v = ay + JYBL_OFF_Y1;
-	JybY2v = ay + JYBL_OFF_Y2;
+	//有弱点标记四行时整块上移，保证“点数追加”下面能排下四行
+	int line1Y = JYBL_OFF_Y1;
+	int line2Y = JYBL_OFF_Y2;
+	if( markOn )
+	{
+		line1Y = -259;
+		line2Y = -230;
+	}
+	JybY1v = ay + line1Y;
+	JybY2v = ay + line2Y;
+	JybY3v = ay + JYBL_OFF_Y3;
+	JybY4v = ay + JYBL_OFF_Y4;
+	JybY5v = ay + JYBL_OFF_Y5;
+	JybY6v = ay + JYBL_OFF_Y6;
 	//第一行：经验倍率：<3位>%
 	JybX = JYBL_X + JYBL_GLYPH_HALF;
 	JybPut( 0, 0, 34 );	//经
 	JybPut( 0, 1, 35 );	//验
 	JybPut( 0, 2, 35 );	//倍
-	JybPut( 0, 3, 25 );	//率
+	JybPut( 0, 3, 26 );	//率
 	int wColA = JybDigitW[ ( mult / 100 ) % 10 ];
 	JybPut( 0, 8, ( 12 + wColA ) / 2 + 3 );	//：
 	JybPutNumber( 0, mult, 3, 22 );
@@ -5299,6 +5403,56 @@ JybHudTextTact()
 	JybPut( 1, 8, ( 12 + wColB ) / 2 + 3 );	//：
 	JybPutNumber( 1, addPts, 1, 32 );
 	JybPut( 1, 20, 0 );	//点
+	if( markOn )
+	{
+		//第三行：弱点标记：启用
+		JybX = JYBL_X + JYBL_GLYPH_HALF;
+		JybPut( 2, JYBLF_WEAK, 32 );	//弱
+		JybPut( 2, JYBLF_DOT, 33 );		//点
+		JybPut( 2, JYBLF_MARK, 33 );	//标
+		JybPut( 2, JYBLF_SIGN, 32 );	//记
+		JybPut( 2, 8, 28 );			//：
+		JybPut( 2, JYBLF_ON, 35 );		//启
+		JybPut( 2, JYBLF_USE, 0 );		//用
+		//第四行：标记伤害：+<n>%
+		JybX = JYBL_X + JYBL_GLYPH_HALF;
+		JybPut( 3, JYBLF_MARK, 33 );	//标
+		JybPut( 3, JYBLF_SIGN, 33 );	//记
+		JybPut( 3, JYBLF_HURT, 33 );	//伤
+		JybPut( 3, JYBLF_HARM, 31 );	//害
+		int pctDigits = 1;
+		if( markPct >= 10 )
+			pctDigits = 2;
+		int wColE = JybDigitW[ ( markPct / 10 ) % 10 ];
+		JybPut( 3, 8, ( 12 + wColE ) / 2 + 3 );	//：
+		JybPut( 3, JYBLF_PLUS, 30 );	//+
+		JybPutNumber( 3, markPct, pctDigits, 22 );
+		JybPut( 3, 21, 0 );			//%
+		//第五行：标记时间：<n>S
+		JybX = JYBL_X + JYBL_GLYPH_HALF;
+		JybPut( 4, JYBLF_MARK, 33 );	//标
+		JybPut( 4, JYBLF_SIGN, 33 );	//记
+		JybPut( 4, JYBLF_TIME, 33 );	//时
+		JybPut( 4, JYBLF_BETWEEN, 31 );	//间
+		int wColC = JybDigitW[ markSec % 10 ];
+		JybPut( 4, 8, ( 12 + wColC ) / 2 + 3 );	//：
+		JybPutNumber( 4, markSec, 1, 22 );
+		JybPut( 4, 19, 0 );			//S
+		//第六行：标记数量：<n>个
+		JybX = JYBL_X + JYBL_GLYPH_HALF;
+		JybPut( 5, JYBLF_MARK, 33 );	//标
+		JybPut( 5, JYBLF_SIGN, 33 );	//记
+		JybPut( 5, 5, 33 );			//数
+		JybPut( 5, JYBLF_AMOUNT, 31 );	//量
+		int cntDigits = 1;
+		if( markCnt >= 10 )
+			cntDigits = 2;
+		int wColD = JybDigitW[ ( markCnt / 10 ) % 10 ];
+		JybPut( 5, 8, ( 12 + wColD ) / 2 + 3 );	//：
+		JybPutNumber( 5, markCnt, cntDigits, 22 );
+		JybPut( 5, JYBLF_PIECE, 0 );	//个
+	}
+	JybMarkSeen = markKey;
 	JybHeroSeen = hero;
 	JybPerkSeen = perk;
 	JybMultSeen = mult;
@@ -5900,7 +6054,7 @@ JsrHudTextTact()
 	JsrPut( 2, 0, 33 );	//返
 	JsrPut( 2, 1, 33 );	//现
 	JsrPut( 2, 23, 33 );	//次
-	JsrPut( 2, 24, 33 );	//数
+	JsrPut( 2, 24, 23 );	//数（末字步进与其它行一致，保证冒号对齐）
 	int wRef = JsrDigitW[ refund % 10 ];
 	JsrPut( 2, 8, ( 10 + wRef ) / 2 + 3 );	//：
 	JsrPut( 2, 9 + ( refund % 10 ), ( wRef + 25 ) / 2 + 3 );	//次数
@@ -6244,7 +6398,7 @@ HjgcHudTextTact()
 #define SXTF_VID              457
 #define SXTF_SCALE            400		//457.vid 为 100x112，缩放到 40x45
 #define SXTF_GLYPH_HALF       13	//首字“吸”墨迹半宽（屏幕像素）
-#define SXTF_X                12	//与下方技能 HUD 左对齐
+#define SXTF_X                16	//与下方技能 HUD 左对齐（紫字实测比红字左偏 4px）
 #define SXTF_OFF_Y1           -143	//第一行（吸血血量）
 #define SXTF_OFF_Y2           -114	//第二行（吸血冷却）
 #define SXTF_OFF_Y3           -172	//第三行（防御抗性，最上）
@@ -6396,25 +6550,20 @@ SxtHudTextTact()
 		DestroySxtText();
 		return;
 	}
-	//每次击杀回血量（与 common_perks.lgc 的 OnEnemyKill 公式一致：100 点 150、200 点 225）
-	int heal = 225;
-	if( perk <= 100 )
-		heal = perk * 150 / 100;
-	else
-	if( perk < 200 )
-		heal = 150 + ( perk - 100 ) * 75 / 100;
+	//每次击杀回血量（与 common_perks.lgc 的 OnEnemyKill 共用 VampireHealPct）
+	int heal = VampireHealPct( perk );
 	//回血冷却（秒，四舍五入）
-	int coolSec = ( HealCoolMs( perk ) + 500 ) / 1000;
-	//防御抗性：每 10 点 +1%，最多 20%
-	int resist = perk / 10;
-	if( resist > 20 )
-		resist = 20;
+	int coolSec = ( VampireCoolMs( perk ) + 500 ) / 1000;
+	//防御抗性：每 5 点 +1%，最多 40%
+	int resist = perk / 5;
+	if( resist > 40 )
+		resist = 40;
 	//冷却状态：0 就绪 1 倒计时
 	int mode = 0;
 	int sec = 0;
 	if( giVampireCoolStart > 0 )
 	{
-		int coolTotal = HealCoolMs( perk );
+		int coolTotal = VampireCoolMs( perk );
 		int elapsed = GetTime() - giVampireCoolStart;
 		if( elapsed >= 0 && elapsed < coolTotal )
 		{
@@ -6496,35 +6645,50 @@ SxtHudTextTact()
 
 
 //------------------------------------------------------------------------------------------
-// 左下角（技能 HUD 上方）：枪械专家专属提示（三行）
-// vid 465 = qxzj.vid（40x45 带描边字形，单色）
-// 帧序：伤0 害1 加2 成3 射4 速5 快6 换7 弹8 速9 +10 ：11 .12 %13 数字 0=14 … 9=23
+// 左下角（技能 HUD 上方）：枪械专家专属提示（四行；子弹时间期间五行）
+// vid 465 = qxzj.vid（100x112 带描边字形，缩放到 40x45）
+// 帧序：伤0 害1 加2 成3 射4 速5 快6 换7 弹8 速9 +10 ：11 .12 %13 数字 0=14 … 9=23 备用5=24 防25 御26 抗27 性28 点29 备30
 #define QXZ_VID               465
-#define QXZ_SCALE             1000
+#define QXZ_SCALE             400	//100x112 字形缩放到 40x45
 #define QXZ_GLYPH_HALF        15	//首字“伤”墨迹半宽（屏幕像素，40x45 字形）
 #define QXZ_X                 12	//与下方技能 HUD 左对齐
-#define QXZ_OFF_Y1            -172	//第一行
-#define QXZ_OFF_Y2            -143	//第二行
-#define QXZ_OFF_Y3            -114	//第三行
+#define QXZ_OFF_Y1            -201	//第一行
+#define QXZ_OFF_Y2            -172	//第二行
+#define QXZ_OFF_Y3            -143	//第三行
+#define QXZ_OFF_Y4            -114	//第四行（备弹加成）
+#define QXZ_OFF_A1            -230	//子弹时间期间（五行）第一行
+#define QXZ_OFF_A2            -201	//五行时第二行
+#define QXZ_OFF_A3            -172	//五行时第三行
+#define QXZ_OFF_A4            -143	//五行时第四行（备弹加成）
+#define QXZ_OFF_A5            -114	//五行时第五行（防御抗性）
+#define QXZF_BEI              30	//“备”字形帧号
 #define QXZ_MAXGLYPH          12
-#define QXZ_DOT_DY            7	//小数点字形在字格中间，绘制时下移贴到数字基线
+#define QXZ_DOT_DY            0	//小数点字形本身已贴近基线，不再额外下移
 #define QXZ_PLUS_W            21	//“+”字形墨迹宽（40x45 字形）
 
 static int QxzT1[QXZ_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 static int QxzT2[QXZ_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 static int QxzT3[QXZ_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int QxzT4[QXZ_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+static int QxzT5[QXZ_MAXGLYPH] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 static int QxzN1 = 0;
 static int QxzN2 = 0;
 static int QxzN3 = 0;
+static int QxzN4 = 0;
+static int QxzN5 = 0;
 static int QxzX = 0;
 static int QxzY1v = 0;
 static int QxzY2v = 0;
 static int QxzY3v = 0;
+static int QxzY4v = 0;
+static int QxzY5v = 0;
 static int QxzHeroSeen = -1;
 static int QxzPerkSeen = -1;
 static int QxzDmgSeen = -1;
 static int QxzFireSeen = -1;
 static int QxzReloadSeen = -1;
+static int QxzResistSeen = -1;
+static int QxzAmmoSeen = -1;
 static int QxzAnchorY = -99999;
 static int QxzMenuGenSeen = -1;
 
@@ -6539,10 +6703,14 @@ ResetQxzHandles()
 		QxzT1[i] = 0;
 		QxzT2[i] = 0;
 		QxzT3[i] = 0;
+		QxzT4[i] = 0;
+		QxzT5[i] = 0;
 	}
 	QxzN1 = 0;
 	QxzN2 = 0;
 	QxzN3 = 0;
+	QxzN4 = 0;
+	QxzN5 = 0;
 }
 
 DestroyQxzText()
@@ -6553,10 +6721,14 @@ DestroyQxzText()
 		if( QxzT1[i] ) { Destroy( QxzT1[i] ); QxzT1[i] = 0; }
 		if( QxzT2[i] ) { Destroy( QxzT2[i] ); QxzT2[i] = 0; }
 		if( QxzT3[i] ) { Destroy( QxzT3[i] ); QxzT3[i] = 0; }
+		if( QxzT4[i] ) { Destroy( QxzT4[i] ); QxzT4[i] = 0; }
+		if( QxzT5[i] ) { Destroy( QxzT5[i] ); QxzT5[i] = 0; }
 	}
 	QxzN1 = 0;
 	QxzN2 = 0;
 	QxzN3 = 0;
+	QxzN4 = 0;
+	QxzN5 = 0;
 	QxzAnchorY = -99999;
 }
 
@@ -6569,15 +6741,21 @@ CreateQxzGlyph( int iFrame, int x, int y )
 	return spr;
 }
 
-QxzPut( int iLine, int iFrame, int iAdv )
+QxzPut( int iLine, int iFrame, int iAdv, int iDy = 0 )
 {
-	int y = QxzY3v;
+	int y = QxzY5v;
 	if( iLine == 0 )
 		y = QxzY1v;
 	else
 	if( iLine == 1 )
 		y = QxzY2v;
-	int spr = CreateQxzGlyph( iFrame, QxzX, y );
+	else
+	if( iLine == 2 )
+		y = QxzY3v;
+	else
+	if( iLine == 3 )
+		y = QxzY4v;
+	int spr = CreateQxzGlyph( iFrame, QxzX, y + iDy );
 	if( iLine == 0 )
 	{
 		if( QxzN1 < QXZ_MAXGLYPH ) { QxzT1[QxzN1] = spr; QxzN1++; }
@@ -6588,21 +6766,37 @@ QxzPut( int iLine, int iFrame, int iAdv )
 		if( QxzN2 < QXZ_MAXGLYPH ) { QxzT2[QxzN2] = spr; QxzN2++; }
 	}
 	else
+	if( iLine == 2 )
 	{
 		if( QxzN3 < QXZ_MAXGLYPH ) { QxzT3[QxzN3] = spr; QxzN3++; }
 	}
-	QxzX += iAdv * QXZ_SCALE / 1000;
+	else
+	if( iLine == 3 )
+	{
+		if( QxzN4 < QXZ_MAXGLYPH ) { QxzT4[QxzN4] = spr; QxzN4++; }
+	}
+	else
+	{
+		if( QxzN5 < QXZ_MAXGLYPH ) { QxzT5[QxzN5] = spr; QxzN5++; }
+	}
+	QxzX += iAdv;
 }
 
 //小数点：单独绘制并下移，使其贴住数字基线
 QxzPutDot( int iLine, int iAdv )
 {
-	int y = QxzY3v;
+	int y = QxzY5v;
 	if( iLine == 0 )
 		y = QxzY1v;
 	else
 	if( iLine == 1 )
 		y = QxzY2v;
+	else
+	if( iLine == 2 )
+		y = QxzY3v;
+	else
+	if( iLine == 3 )
+		y = QxzY4v;
 	int spr = CreateQxzGlyph( 12, QxzX, y + QXZ_DOT_DY );
 	if( iLine == 0 )
 	{
@@ -6614,10 +6808,20 @@ QxzPutDot( int iLine, int iAdv )
 		if( QxzN2 < QXZ_MAXGLYPH ) { QxzT2[QxzN2] = spr; QxzN2++; }
 	}
 	else
+	if( iLine == 2 )
 	{
 		if( QxzN3 < QXZ_MAXGLYPH ) { QxzT3[QxzN3] = spr; QxzN3++; }
 	}
-	QxzX += iAdv * QXZ_SCALE / 1000;
+	else
+	if( iLine == 3 )
+	{
+		if( QxzN4 < QXZ_MAXGLYPH ) { QxzT4[QxzN4] = spr; QxzN4++; }
+	}
+	else
+	{
+		if( QxzN5 < QXZ_MAXGLYPH ) { QxzT5[QxzN5] = spr; QxzN5++; }
+	}
+	QxzX += iAdv;
 }
 
 //冒号 +（可选 + 号）+ 百分比数值 + %：iVal 为百分比×10（如 225 = 22.5%）
@@ -6711,18 +6915,36 @@ QxzHudTextTact()
 	int dmg = GunPerkToPercent( perk ) * 10;
 	int fire = dmg;
 	int reload = dmg;
+	//子弹时间期间的防御抗性点数（0 = 未激活；激活时为 40）
+	int resistPts = g_iGunSlowResist;
+	//备弹上限加成（单位 0.1%：50点=75→7.5%，100点=150→15%，150点=225→22.5%，200点=300→30%）
+	int ammoPct10 = perk * 3 / 2;
 	//锚点：武器面板精灵（与技能 HUD 相同）
 	int ay = GetTalentHudAnchorY();
 	//技能/状态 HUD 未显示时，整块下移两行填补空白
 	if( !giJntsHudShown )
 		ay = ay + 58;
-	if( ( QxzT1[0] || QxzT2[0] || QxzT3[0] ) && QxzHeroSeen == hero && QxzPerkSeen == perk
-		&& QxzDmgSeen == dmg && QxzFireSeen == fire && QxzReloadSeen == reload && QxzAnchorY == ay )
+	if( ( QxzT1[0] || QxzT2[0] || QxzT3[0] || QxzT4[0] || QxzT5[0] ) && QxzHeroSeen == hero && QxzPerkSeen == perk
+		&& QxzDmgSeen == dmg && QxzFireSeen == fire && QxzReloadSeen == reload
+		&& QxzResistSeen == resistPts && QxzAmmoSeen == ammoPct10 && QxzAnchorY == ay )
 		return;
 	DestroyQxzText();
-	QxzY1v = ay + QXZ_OFF_Y1;
-	QxzY2v = ay + QXZ_OFF_Y2;
-	QxzY3v = ay + QXZ_OFF_Y3;
+	//子弹时间激活时多一行"防御抗性"，整块上移一行，避免压到下方技能/状态行
+	if( resistPts > 0 )
+	{
+		QxzY1v = ay + QXZ_OFF_A1;
+		QxzY2v = ay + QXZ_OFF_A2;
+		QxzY3v = ay + QXZ_OFF_A3;
+		QxzY4v = ay + QXZ_OFF_A4;
+		QxzY5v = ay + QXZ_OFF_A5;
+	}
+	else
+	{
+		QxzY1v = ay + QXZ_OFF_Y1;
+		QxzY2v = ay + QXZ_OFF_Y2;
+		QxzY3v = ay + QXZ_OFF_Y3;
+		QxzY4v = ay + QXZ_OFF_Y4;
+	}
 	//第一行：伤害加成：+<百分比>%
 	QxzX = QXZ_X + QXZ_GLYPH_HALF;
 	QxzPut( 0, 0, 33 );	//伤
@@ -6744,11 +6966,44 @@ QxzHudTextTact()
 	QxzPut( 2, 2, 33 );	//加
 	QxzPut( 2, 9, 23 );	//速
 	QxzPutPct( 2, reload, 1 );
+	//第四行：备弹加成：+<百分比>%
+	QxzX = QXZ_X + QXZ_GLYPH_HALF;
+	QxzPut( 3, QXZF_BEI, 33 );	//备
+	QxzPut( 3, 8, 33 );	//弹
+	QxzPut( 3, 2, 33 );	//加
+	QxzPut( 3, 3, 23 );	//成
+	QxzPutPct( 3, ammoPct10, 1 );
+	//第五行（仅子弹时间期间）：防御抗性：+<n>点
+	if( resistPts > 0 )
+	{
+		QxzX = QXZ_X + QXZ_GLYPH_HALF;
+		QxzPut( 4, 25, 33 );	//防
+		QxzPut( 4, 26, 33 );	//御
+		QxzPut( 4, 27, 33 );	//抗
+		QxzPut( 4, 28, 23 );	//性
+		int rgA = resistPts / 10;
+		int rgB = resistPts % 10;
+		int wColR = QxzDigitW[ rgA ];
+		QxzPut( 4, 11, ( 10 + QXZ_PLUS_W ) / 2 + 3 );	//：
+		QxzPut( 4, 10, ( QXZ_PLUS_W + wColR ) / 2 + 3 );	//+
+		if( resistPts >= 10 )
+		{
+			QxzPut( 4, 14 + rgA, ( QxzDigitW[rgA] + QxzDigitW[rgB] ) / 2 + 3 );
+			QxzPut( 4, 14 + rgB, ( QxzDigitW[rgB] + 20 ) / 2 + 3 );
+		}
+		else
+		{
+			QxzPut( 4, 14 + resistPts, ( QxzDigitW[rgB] + 20 ) / 2 + 3 );
+		}
+		QxzPut( 4, 29, 0 );	//点
+	}
 	QxzHeroSeen = hero;
 	QxzPerkSeen = perk;
 	QxzDmgSeen = dmg;
 	QxzFireSeen = fire;
 	QxzReloadSeen = reload;
+	QxzResistSeen = resistPts;
+	QxzAmmoSeen = ammoPct10;
 	QxzAnchorY = ay;
 	Log( "QxzHud: perk=" + itoa( perk ) + " dmg=" + itoa( dmg ) + " fire=" + itoa( fire ) + " y=" + itoa( ay ) );
 }
