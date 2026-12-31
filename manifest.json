@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.31.0919",
+  "version": "2026.12.31.1435",
   "base": "Gamedata",
   "files": [
     {
@@ -9,7 +9,7 @@
     },
     {
       "path": "models/as2/jybl.vid",
-      "md5": "4f2f3b4eaf385a8a474e8238609a86eb",
+      "md5": "8f2c7252ef106fd5cddd726c0f3979f7",
       "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/models/as2/jybl.vid"
     },
     {
