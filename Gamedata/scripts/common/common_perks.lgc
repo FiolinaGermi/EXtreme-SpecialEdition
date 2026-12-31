@@ -1036,6 +1036,8 @@ EduMarkTact( int nArmy )
 	//只有选了经验大师才生效；数值随点数变化
 	int perk = SendCommand( EXT_GETSKILL, heroId, RPGHERO_PERK_EDUCATION );
 	giEduMarkMax = perk * 3 / 50;	//50 点 3 个，100 点 6 个，150 点 9 个，200 点 12 个
+	if( perk < 50 )
+		giEduMarkMax = 0;	//不满 50 点不启用学识印记（与左下角 HUD 的显示条件一致）
 	if( giEduMarkMax > EDU_MARK_SLOTS )
 		giEduMarkMax = EDU_MARK_SLOTS;
 	giEduMarkDur = 2000 + perk * 20;	//50 点 3 秒，100 点 4 秒，150 点 5 秒，200 点 6 秒
