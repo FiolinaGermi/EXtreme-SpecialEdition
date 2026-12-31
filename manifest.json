@@ -33,13 +33,28 @@
       "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/scripts/util/util_shop.lgc"
     },
     {
+      "path": "scripts/common/common_perks.lgc",
+      "md5": "3a5f6a475bacf4b312d7710632029d81",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/scripts/common/common_perks.lgc"
+    },
+    {
       "path": "scripts/common/common.lgc",
       "md5": "8cc6362dd7cce709a914d34fbeef621e",
       "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/scripts/common/common.lgc"
     },
     {
+      "path": "scripts/common/common_defs.lgc",
+      "md5": "d1f9a8ab34bc9a090df1f32d532b5b0a",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/scripts/common/common_defs.lgc"
+    },
+    {
+      "path": "scripts/common/common_charscreen.lgc",
+      "md5": "a4e63ebfa92a136eac829ca42736ccbf",
+      "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/scripts/common/common_charscreen.lgc"
+    },
+    {
       "path": "scripts/common/common_statebar.lgc",
-      "md5": "f2d96270bf447471b0ac37a300d98f59",
+      "md5": "8ddf8d9ea2598e148e9f9160c23a3f71",
       "url": "https://raw.githubusercontent.com/FiolinaGermi/1106EXSP/new/main/Gamedata/scripts/common/common_statebar.lgc"
     },
     {
